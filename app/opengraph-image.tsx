@@ -30,7 +30,7 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 36, color: "#4a463e", marginTop: 12 }}>{`${profile.role} · Medical Image Super-Resolution`}</div>
         </div>
         <div style={{ display: "flex", fontSize: 24, color: "#4a463e", borderTop: "2px solid #1c1a16", paddingTop: 28 }}>
-          {`${research.short} — SwinIR +3.22 dB over bicubic · 2,000 MRI slices · under review`}
+          {`${research.short} · 2,666 slices · 7 models · 42 runs · manuscript in preparation`}
         </div>
       </div>
     ),

@@ -1,51 +1,155 @@
 "use client";
 
-import { useState } from "react";
-import { research } from "@/lib/data";
+import { useMemo, useState } from "react";
+import {
+  bestOf,
+  cohortMeta,
+  cohortOrder,
+  degradationMeta,
+  degradationOrder,
+  getHrAccuracy,
+  getView,
+  research,
+  type CohortId,
+  type DegradationId,
+  type ModelId,
+  type SRResult,
+} from "@/lib/data";
 import { Reveal } from "@/components/ui/reveal";
 import { Section, Sidenote } from "@/components/ui/section";
 import { cn } from "@/lib/utils";
 
-/* ── Fig. 1: perception–distortion plane (PSNR vs LPIPS) ───────────── */
+/* ── Fig. 1: perception–distortion plane (PSNR vs LPIPS), one view at a time ── */
 const W = 560;
 const H = 340;
-const PAD = { l: 62, r: 20, t: 20, b: 44 };
-const X = { min: 23, max: 33 }; // PSNR dB
-const Y = { min: 0.11, max: 0.26 }; // LPIPS (lower is better → top)
-const sx = (v: number) => PAD.l + ((v - X.min) / (X.max - X.min)) * (W - PAD.l - PAD.r);
-const sy = (v: number) => PAD.t + ((v - Y.min) / (Y.max - Y.min)) * (H - PAD.t - PAD.b);
+const PAD = { l: 62, r: 22, t: 22, b: 44 };
+const PW = W - PAD.l - PAD.r;
+const PH = H - PAD.t - PAD.b;
 
-const labelPos: Record<string, { dx: number; dy: number; anchor: "start" | "end" | "middle" }> = {
-  Bicubic: { dx: 10, dy: 4, anchor: "start" },
-  EDSR: { dx: 6, dy: 22, anchor: "start" },
-  Waifu2x: { dx: -12, dy: 8, anchor: "end" },
-  "Real-ESRGAN": { dx: 10, dy: 4, anchor: "start" },
-  SwinIR: { dx: 2, dy: -14, anchor: "middle" },
+/** Axis range that fits the current view, with "nice" tick values. */
+function axis(values: number[], steps: number[], pad: number) {
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const span = hi - lo || 1;
+  const step = steps.find((st) => span / st <= 6) ?? steps[steps.length - 1];
+  const min = Math.floor((lo - span * pad) / step) * step;
+  const max = Math.ceil((hi + span * pad) / step) * step;
+  const ticks: number[] = [];
+  for (let t = min; t <= max + 1e-9; t += step) ticks.push(Number(t.toFixed(4)));
+  return { min, max, ticks };
+}
+
+type Anchor = "start" | "end" | "middle";
+type LabelSpot = { dx: number; dy: number; anchor: Anchor; leader: boolean };
+type Box = { x0: number; x1: number; y0: number; y1: number };
+const overlap = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+const labelBox = (px: number, py: number, w: number, c: { dx: number; dy: number; anchor: Anchor }): Box => {
+  const x0 = c.anchor === "start" ? px + c.dx : c.anchor === "end" ? px + c.dx - w : px + c.dx - w / 2;
+  return { x0, x1: x0 + w, y0: py + c.dy - 11, y1: py + c.dy + 3 };
 };
 
-function Figure1({ hover, setHover }: { hover: string | null; setHover: (m: string | null) => void }) {
+// near candidates first, then farther ones that get a leader line
+const NEAR: Omit<LabelSpot, "leader">[] = [
+  { dx: 11, dy: 4, anchor: "start" },
+  { dx: -11, dy: 4, anchor: "end" },
+  { dx: 0, dy: -12, anchor: "middle" },
+  { dx: 0, dy: 22, anchor: "middle" },
+  { dx: 10, dy: -11, anchor: "start" },
+  { dx: -10, dy: -11, anchor: "end" },
+  { dx: 10, dy: 21, anchor: "start" },
+  { dx: -10, dy: 21, anchor: "end" },
+];
+const FAR: Omit<LabelSpot, "leader">[] = [];
+for (const r of [30, 46, 62]) {
+  for (const [ux, uy] of [
+    [0, -1],
+    [0, 1],
+    [1, 0],
+    [-1, 0],
+    [0.8, -0.8],
+    [-0.8, -0.8],
+    [0.8, 0.8],
+    [-0.8, 0.8],
+  ]) {
+    FAR.push({ dx: ux * r, dy: uy * r + 4, anchor: ux > 0.3 ? "start" : ux < -0.3 ? "end" : "middle" });
+  }
+}
+
+/** Greedy, collision-aware label placement; labels that cannot sit next to their point get a leader line. */
+function placeLabels(pts: { key: ModelId; text: string; x: number; y: number }[]): Record<ModelId, LabelSpot> {
+  const dots: Box[] = pts.map((p) => ({ x0: p.x - 9, x1: p.x + 9, y0: p.y - 9, y1: p.y + 9 }));
+  const placed: Box[] = [];
+  const out = {} as Record<ModelId, LabelSpot>;
+  // crowded points first (those with the most close neighbours) so they get the best spots
+  const crowd = (p: { x: number; y: number }) => pts.filter((q) => Math.hypot(q.x - p.x, q.y - p.y) < 40).length;
+  for (const p of [...pts].sort((a, b) => crowd(b) - crowd(a))) {
+    const w = p.text.length * 6.4 + 4;
+    let best: LabelSpot = { ...NEAR[0], leader: false };
+    let bestScore = Infinity;
+    const tryList = [...NEAR.map((c) => ({ ...c, leader: false })), ...FAR.map((c) => ({ ...c, leader: true }))];
+    for (const c of tryList) {
+      const box = labelBox(p.x, p.y, w, c);
+      let score = c.leader ? 1 : 0;
+      if (box.x0 < PAD.l - 4 || box.x1 > W - 2 || box.y0 < 2 || box.y1 > H - PAD.b + 2) score += 50;
+      score += placed.filter((q) => overlap(q, box)).length * 20;
+      score += dots.filter((q) => overlap(q, box)).length * 20;
+      if (score < bestScore) {
+        bestScore = score;
+        best = c;
+      }
+      if (score <= 1) break;
+    }
+    placed.push(labelBox(p.x, p.y, w, best));
+    out[p.key] = best;
+  }
+  return out;
+}
+
+function Figure1({
+  view,
+  title,
+  hover,
+  setHover,
+}: {
+  view: SRResult[];
+  title: string;
+  hover: ModelId | null;
+  setHover: (m: ModelId | null) => void;
+}) {
+  const geo = useMemo(() => {
+    const xa = axis(view.map((r) => r.psnr), [1, 2, 2.5, 5], 0.16);
+    const ya = axis(view.map((r) => r.lpips), [0.02, 0.05, 0.1], 0.2);
+    const sx = (v: number) => PAD.l + ((v - xa.min) / (xa.max - xa.min)) * PW;
+    const sy = (v: number) => PAD.t + ((v - ya.min) / (ya.max - ya.min)) * PH;
+    const pts = view.map((r) => ({ key: r.model, text: r.method, x: sx(r.psnr), y: sy(r.lpips) }));
+    return { xa, ya, sx, sy, labels: placeLabels(pts) };
+  }, [view]);
+  const { xa, ya, sx, sy, labels } = geo;
+  const topPsnr = bestOf(view).psnr;
+  const top = view.find((r) => r.model === topPsnr)!;
+  const fmtY = (t: number) => t.toFixed(ya.ticks[1] - ya.ticks[0] < 0.05 ? 2 : 2);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-labelledby="fig1-title">
-      <title id="fig1-title">Head-mask PSNR versus LPIPS for five super-resolution methods</title>
-      {/* ideal-corner shading */}
-      <rect x={sx(30)} y={sy(0.11)} width={sx(33) - sx(30)} height={sy(0.16) - sy(0.11)} fill="var(--mark)" opacity="0.45" />
-      <text x={sx(30) + 6} y={sy(0.16) - 6} textAnchor="start" className="fill-ink-2 font-mono text-[9px] uppercase tracking-wider">
+      <title id="fig1-title">{`Head-mask PSNR versus LPIPS for seven super-resolution methods: ${title}`}</title>
+      {/* ideal-corner shading (top-right of the plot area) */}
+      <rect x={PAD.l + PW * 0.78} y={PAD.t} width={PW * 0.22} height={PH * 0.2} fill="var(--mark)" opacity="0.4" />
+      <text x={PAD.l + PW - 6} y={PAD.t + PH * 0.2 - 5} textAnchor="end" className="fill-ink-2 font-mono text-[9px] uppercase tracking-wider">
         better ↗
       </text>
       {/* grid + ticks */}
-      {[24, 26, 28, 30, 32].map((t) => (
+      {xa.ticks.map((t) => (
         <g key={`x${t}`}>
           <line x1={sx(t)} x2={sx(t)} y1={PAD.t} y2={H - PAD.b} stroke="var(--rule)" />
           <text x={sx(t)} y={H - PAD.b + 16} textAnchor="middle" className="fill-ink-3 font-mono text-[10px]">
-            {t}
+            {Number.isInteger(t) ? t : t.toFixed(1)}
           </text>
         </g>
       ))}
-      {[0.14, 0.18, 0.22, 0.26].map((t) => (
+      {ya.ticks.map((t) => (
         <g key={`y${t}`}>
           <line x1={PAD.l} x2={W - PAD.r} y1={sy(t)} y2={sy(t)} stroke="var(--rule)" />
           <text x={PAD.l - 8} y={sy(t) + 3} textAnchor="end" className="fill-ink-3 font-mono text-[10px]">
-            {t.toFixed(2)}
+            {fmtY(t)}
           </text>
         </g>
       ))}
@@ -58,57 +162,54 @@ function Figure1({ hover, setHover }: { hover: string | null; setHover: (m: stri
         ← LPIPS (lower is better)
       </text>
 
-      {/* arrow: bicubic → real-esrgan (loses fidelity) */}
-      <defs>
-        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10 z" fill="var(--red)" />
-        </marker>
-      </defs>
-      <path
-        d={`M ${sx(28.35) - 6} ${sy(0.24) - 2} Q ${sx(26)} ${sy(0.235)} ${sx(24.05) + 7} ${sy(0.207) + 4}`}
+      {/* highest-PSNR marker: a dashed ring that follows the winner of the current view */}
+      <circle
+        r="13"
         fill="none"
         stroke="var(--red)"
         strokeDasharray="3 3"
-        markerEnd="url(#arr)"
+        strokeWidth="1.2"
+        className="transition-transform duration-700 ease-out motion-reduce:transition-none"
+        style={{ transform: `translate(${sx(top.psnr)}px, ${sy(top.lpips)}px)` }}
       />
-      <text x={sx(26.1)} y={sy(0.247)} textAnchor="middle" className="fill-red font-mono text-[9px]">
-        −4.30 dB
-      </text>
 
-      {research.results.map((r) => {
-        const active = hover === r.method;
+      {view.map((r) => {
+        const active = hover === r.model;
         const dim = hover && !active;
-        const lp = labelPos[r.method];
+        const lp = labels[r.model];
         const isGan = r.type === "GAN";
         return (
           <g
-            key={r.method}
-            onMouseEnter={() => setHover(r.method)}
+            key={r.model}
+            onMouseEnter={() => setHover(r.model)}
             onMouseLeave={() => setHover(null)}
-            className="cursor-default transition-opacity"
-            opacity={dim ? 0.3 : 1}
+            className="cursor-default transition-[transform,opacity] duration-700 ease-out motion-reduce:transition-none"
+            style={{ transform: `translate(${sx(r.psnr)}px, ${sy(r.lpips)}px)`, opacity: dim ? 0.3 : 1 }}
           >
+            {lp.leader && (
+              <line
+                x1={0}
+                y1={0}
+                x2={lp.dx - (lp.anchor === "start" ? 2 : lp.anchor === "end" ? -2 : 0)}
+                y2={lp.dy - 4 + (lp.dy > 0 ? -5 : 5)}
+                stroke="var(--ink-3)"
+                strokeWidth="0.8"
+              />
+            )}
             {r.type === "Interpolation" ? (
-              <rect x={sx(r.psnr) - 5} y={sy(r.lpips) - 5} width="10" height="10" fill="var(--paper)" stroke="var(--ink)" strokeWidth="1.5" />
+              <rect x={-5} y={-5} width="10" height="10" fill="var(--paper)" stroke="var(--ink)" strokeWidth="1.5" />
             ) : (
               <circle
-                cx={sx(r.psnr)}
-                cy={sy(r.lpips)}
                 r={active ? 8 : 6}
                 fill={isGan ? "var(--red)" : r.type === "Transformer" ? "var(--ink)" : "var(--paper)"}
                 stroke={isGan ? "var(--red)" : "var(--ink)"}
                 strokeWidth="1.5"
               />
             )}
-            <text
-              x={sx(r.psnr) + lp.dx}
-              y={sy(r.lpips) + lp.dy}
-              textAnchor={lp.anchor}
-              className={cn("font-serif text-[13px] italic", isGan ? "fill-red" : "fill-ink")}
-            >
+            <text x={lp.dx} y={lp.dy} textAnchor={lp.anchor} className={cn("font-serif text-[13px] italic", isGan ? "fill-red" : "fill-ink")}>
               {r.method}
             </text>
-            <circle cx={sx(r.psnr)} cy={sy(r.lpips)} r="18" fill="transparent" />
+            <circle r="16" fill="transparent" />
           </g>
         );
       })}
@@ -116,14 +217,58 @@ function Figure1({ hover, setHover }: { hover: string | null; setHover: (m: stri
   );
 }
 
+function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: { id: T; text: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="min-w-0">
+      <p className="label" id={`seg-${label.replace(/\s+/g, "-").toLowerCase()}`}>
+        {label}
+      </p>
+      <div role="radiogroup" aria-labelledby={`seg-${label.replace(/\s+/g, "-").toLowerCase()}`} className="mt-2 flex flex-wrap border border-rule-strong">
+        {options.map((o, i) => {
+          const on = o.id === value;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(o.id)}
+              className={cn(
+                "px-3 py-2 text-left text-[0.8125rem] leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red",
+                i > 0 && "border-l border-rule-strong",
+                on ? "bg-ink text-paper" : "text-ink-2 hover:bg-mark/40 hover:text-ink",
+              )}
+            >
+              {o.text}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function Research() {
-  const [hover, setHover] = useState<string | null>(null);
-  const best = {
-    psnr: Math.max(...research.results.map((r) => r.psnr)),
-    ssim: Math.max(...research.results.map((r) => r.ssim)),
-    lpips: Math.min(...research.results.map((r) => r.lpips)),
-    acc: Math.max(...research.results.map((r) => r.acc)),
-  };
+  const [hover, setHover] = useState<ModelId | null>(null);
+  const [cohort, setCohort] = useState<CohortId>("kaggle");
+  const [deg, setDeg] = useState<DegradationId>("kspace_rician");
+
+  const view = useMemo(() => getView(cohort, deg), [cohort, deg]);
+  const best = useMemo(() => bestOf(view), [view]);
+  const hr = getHrAccuracy(cohort, deg);
+  const cm = cohortMeta[cohort];
+  const dm = degradationMeta[deg];
+  const ranking = useMemo(() => [...view].sort((a, b) => b.psnr - a.psnr), [view]);
 
   return (
     <Section
@@ -133,18 +278,21 @@ export function Research() {
       aside={
         <>
           <Sidenote n={3}>
-            <strong className="font-medium text-ink">Status.</strong> Under review at <em>{research.venue}</em>. Submission ID {research.submissionId}.
+            <strong className="font-medium text-ink">Status.</strong> {research.status}
           </Sidenote>
           <Sidenote n={4}>
-            Low-resolution inputs were generated once by antialiased bicubic downsampling, and every network ran with its released weights. Results describe
-            transfer under an idealised degradation, not clinical performance.
+            Each cohort&rsquo;s low-resolution inputs were synthesised once and shared by every model, and every network ran with its released weights. Bicubic-only
+            benchmarks can mislead checkpoint selection; these results describe off-the-shelf transfer under synthetic MR degradations, not clinical performance. The Kaggle
+            archive includes JPEG-converted slices originating from Cheng et&nbsp;al.; the cohorts are not treated as statistically independent.
           </Sidenote>
           <Reveal>
             <ul className="space-y-2 border-t border-rule pt-4 text-sm">
               {[
+                ["Target journal · RPT", research.venueUrl],
                 ["Code · GitHub", research.links.code],
                 ["Archive · Zenodo DOI", research.links.zenodo],
                 ["Dataset · Kaggle", research.links.dataset],
+                ["Dataset · Figshare (Cheng)", research.links.datasetFigshare],
               ].map(([l, h]) => (
                 <li key={l}>
                   <a href={h} target="_blank" rel="noopener noreferrer" className="flex justify-between gap-2 border-b border-rule pb-2 hover:text-red">
@@ -169,19 +317,49 @@ export function Research() {
         <p className="mt-6 max-w-[40rem] text-[1.0625rem] leading-[1.75] text-ink-2">{research.summary}</p>
       </Reveal>
 
+      {/* View selector: 2 cohorts x 3 degradations */}
+      <Reveal>
+        <div className="mt-12 grid gap-6 border-t border-rule pt-8 sm:grid-cols-2">
+          <Segmented
+            label="Cohort"
+            value={cohort}
+            onChange={setCohort}
+            options={cohortOrder.map((c) => ({ id: c, text: `${cohortMeta[c].short} · n = ${cohortMeta[c].n.toLocaleString("en-US")}` }))}
+          />
+          <Segmented
+            label="Degradation"
+            value={deg}
+            onChange={setDeg}
+            options={degradationOrder.map((d) => ({ id: d, text: degradationMeta[d].short }))}
+          />
+        </div>
+        <p className="mt-4 max-w-[40rem] text-sm leading-relaxed text-ink-2" aria-live="polite">
+          <span className="font-mono text-[11px] uppercase tracking-wide text-ink-3">PSNR ranking · </span>
+          {ranking.map((r, i) => (
+            <span key={r.model}>
+              {i > 0 && <span className="text-ink-3"> &gt; </span>}
+              <span className={cn(i === 0 ? "font-semibold text-ink" : "", r.model === "Bicubic" && "underline decoration-red decoration-2 underline-offset-4")}>{r.method}</span>
+            </span>
+          ))}
+        </p>
+      </Reveal>
+
       {/* Table 1 */}
       <Reveal>
-        <figure className="mt-12">
+        <figure className="mt-8">
           <figcaption className="mb-3 text-sm text-ink-2">
             <span className="font-mono text-xs text-red">Table 1. </span>
-            Overall results for five 4× super-resolution methods on 2,000 brain MRI slices (mean). <span className="font-semibold text-ink">Bold</span> marks
-            the best in each column.
+            Seven 4× super-resolution methods on the {cm.label} cohort ({cm.n.toLocaleString("en-US")} slices), {dm.label.toLowerCase()} (per-slice mean).{" "}
+            <span className="font-semibold text-ink">Bold</span> marks the best in each column.
           </figcaption>
+          <p className="mb-1 font-mono text-[10px] text-ink-3 sm:hidden" aria-hidden>
+            swipe the table sideways for all columns →
+          </p>
           <div className="-mx-1 overflow-x-auto px-1">
-            <table className="w-full min-w-[34rem] border-collapse text-sm tabular-nums">
+            <table className="w-full min-w-[38rem] border-collapse text-sm tabular-nums">
               <thead>
                 <tr className="border-y-[1.5px] border-rule-strong">
-                  {["Method", "Type", "PSNR ↑", "SSIM ↑", "LPIPS ↓", "Acc. ↑", "Δ vs bicubic"].map((h, i) => (
+                  {["Method", "Type", "PSNR ↑", "SSIM ↑", "LPIPS ↓", "Acc. ↑ (±SD)", "Δ vs bicubic"].map((h, i) => (
                     <th key={h} className={cn("py-2.5 font-mono text-[11px] font-normal tracking-wide text-ink-2 uppercase", i < 2 ? "text-left" : "text-right")}>
                       {h}
                     </th>
@@ -189,30 +367,33 @@ export function Research() {
                 </tr>
               </thead>
               <tbody>
-                {research.results.map((r) => (
+                {view.map((r) => (
                   <tr
-                    key={r.method}
-                    onMouseEnter={() => setHover(r.method)}
+                    key={r.model}
+                    onMouseEnter={() => setHover(r.model)}
                     onMouseLeave={() => setHover(null)}
-                    className={cn("border-b border-rule transition-colors", hover === r.method && "bg-mark/40")}
+                    className={cn("border-b border-rule transition-colors", hover === r.model && "bg-mark/40")}
                   >
                     <td className={cn("py-2.5 font-serif text-base", r.type === "GAN" && "text-red")}>{r.method}</td>
                     <td className="py-2.5 text-ink-3">{r.type}</td>
-                    <td className={cn("py-2.5 text-right", r.psnr === best.psnr && "font-semibold")}>{r.psnr.toFixed(2)}</td>
-                    <td className={cn("py-2.5 text-right", r.ssim === best.ssim && "font-semibold")}>{r.ssim.toFixed(3)}</td>
-                    <td className={cn("py-2.5 text-right", r.lpips === best.lpips && "font-semibold")}>{r.lpips.toFixed(3)}</td>
-                    <td className={cn("py-2.5 text-right", r.acc === best.acc && "font-semibold")}>{r.acc.toFixed(1)}%</td>
-                    <td className={cn("py-2.5 text-right font-mono text-xs", (r.delta ?? 0) < 0 ? "text-red" : "text-ink-2")}>
-                      {r.delta === undefined ? "—" : `${r.delta > 0 ? "+" : "−"}${Math.abs(r.delta).toFixed(2)} dB`}
+                    <td className={cn("py-2.5 text-right", r.model === best.psnr && "font-semibold")}>{r.psnr.toFixed(2)}</td>
+                    <td className={cn("py-2.5 text-right", r.model === best.ssim && "font-semibold")}>{r.ssim.toFixed(3)}</td>
+                    <td className={cn("py-2.5 text-right", r.model === best.lpips && "font-semibold")}>{r.lpips.toFixed(3)}</td>
+                    <td className={cn("py-2.5 text-right", r.model === best.acc && "font-semibold")}>
+                      {r.acc.toFixed(1)}%<span className="ml-1 text-xs font-normal text-ink-3">±{r.accSd.toFixed(1)}</span>
+                    </td>
+                    <td className={cn("py-2.5 text-right font-mono text-xs", r.model === "Bicubic" ? "text-ink-3" : r.delta < 0 ? "text-red" : "text-ink-2")}>
+                      {r.model === "Bicubic" ? "—" : `${r.delta >= 0 ? "+" : "−"}${Math.abs(r.delta).toFixed(2)} dB`}
                     </td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr className="border-t-[1.5px] border-rule-strong">
-                  <td colSpan={7} className="pt-2 text-xs text-ink-3">
-                    PSNR/SSIM inside head mask; LPIPS full-frame (AlexNet). Accuracy: ResNet-18, 5 random splits; original HR slices {research.hrAccuracy}%. All
-                    paired Wilcoxon p &lt; 0.001 (Bonferroni, 15 tests).
+                  <td colSpan={7} className="pt-2 text-xs leading-relaxed text-ink-3">
+                    {dm.label}: {dm.blurb}. PSNR/SSIM inside the head mask; LPIPS full-frame (AlexNet). Accuracy: ResNet-18, five-fold StratifiedGroupKFold grouped by{" "}
+                    {cm.groupLabel} ({cm.groups}), mean ± fold SD; original HR slices {hr.acc.toFixed(2)}% ± {hr.sd.toFixed(2)}. Best accuracy is taken among learned models.
+                    Δ is head-mask PSNR relative to plain bicubic interpolation in the same run. Bootstrap CIs and Wilcoxon tests are in the repository.
                   </td>
                 </tr>
               </tfoot>
@@ -224,12 +405,12 @@ export function Research() {
       {/* Figure 1 */}
       <Reveal>
         <figure className="mt-14 border-t border-rule pt-8">
-          <Figure1 hover={hover} setHover={setHover} />
+          <Figure1 view={view} title={`${cm.label}, ${dm.label}`} hover={hover} setHover={setHover} />
           <figcaption className="mt-3 max-w-[40rem] text-sm leading-relaxed text-ink-2">
             <span className="font-mono text-xs text-red">Fig. 1. </span>
-            The perception–distortion plane. Pixel-loss models (○ CNN, ● Transformer) move up and right of bicubic (□). Real-ESRGAN (
-            <span className="text-red">●</span>) gets a better LPIPS but drops <span className="text-red">4.30 dB</span> of fidelity, the signature of
-            fabricated texture. Hover the table or the points to compare them.
+            The perception–distortion plane for the selected cohort and degradation (□ interpolation, ○ CNN, ● Transformer, <span className="text-red">●</span> GAN). The dashed
+            ring marks the highest head-mask PSNR. Switch the degradation above and watch the order change: SwinIR-M leads on clean bicubic input, but plain bicubic
+            interpolation leads under k-space truncation. Hover the table or the points to compare them.
           </figcaption>
         </figure>
       </Reveal>

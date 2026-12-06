@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { keywords, profile, research } from "@/lib/data";
+import { keywords, profile } from "@/lib/data";
 import { Reveal } from "@/components/ui/reveal";
 
 /**
@@ -12,7 +12,7 @@ export function Hero() {
       {/* Masthead strip */}
       <div className="page">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-rule-strong py-3">
-          <span className="label">Vol. 2 · No. 1 · October 2026</span>
+          <span className="label">Vol. 2 · No. 2 · December 2026</span>
           <span className="label hidden md:inline">Medical Image Analysis · Computer Vision</span>
           <span className="label">
             ORCID{" "}
@@ -94,7 +94,7 @@ export function Hero() {
               </div>
               <figcaption className="mt-3 text-[0.8125rem] leading-snug text-ink-2">
                 <span className="font-mono text-[0.7rem] text-red">Fig. 0 </span>
-                The author. First manuscript currently {research.status.toLowerCase()} at a Springer Nature SCIE journal.
+                The author. First manuscript in preparation for submission to <em>Radiological Physics and Technology</em> (Springer Nature).
               </figcaption>
             </figure>
           </Reveal>

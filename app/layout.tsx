@@ -16,7 +16,7 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], var
 
 const title = `${profile.name} — ${profile.role} · Medical Image Super-Resolution`;
 const description =
-  "Portfolio of Mohammad Owais, undergraduate researcher at AUST working on brain MRI super-resolution, hallucination and diagnostic fidelity of deep learning models. First author of a CNN-vs-Transformer SR benchmark under review at a Springer Nature SCIE journal.";
+  "Portfolio of Mohammad Owais, undergraduate researcher at AUST working on brain MRI super-resolution, hallucination and diagnostic fidelity of deep learning models. First author of a dual-cohort, leakage-controlled benchmark of seven off-the-shelf brain MRI super-resolution models (manuscript in preparation for submission to Radiological Physics and Technology).";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -36,6 +36,9 @@ export const metadata: Metadata = {
     "Mohammad Owais",
     "medical image analysis",
     "brain MRI super-resolution",
+    "degradation mismatch",
+    "ranking reversal",
+    "leakage-controlled evaluation",
     "SwinIR",
     "Real-ESRGAN",
     "EDSR",
@@ -69,7 +72,7 @@ const jsonLd = {
   image: `${siteUrl}${profile.photo}`,
   address: { "@type": "PostalAddress", addressLocality: "Mianwali", addressCountry: "PK" },
   affiliation: { "@type": "CollegeOrUniversity", name: "Abbottabad University of Science and Technology" },
-  knowsAbout: ["Medical image analysis", "Super-resolution", "Deep learning", "Computer vision", research.short],
+  knowsAbout: ["Medical image analysis", "Super-resolution", "Deep learning", "Computer vision", "MRI degradation modelling", "Leakage-controlled evaluation", research.short],
   sameAs: Object.values(profile.socials),
 };
 

@@ -15,7 +15,8 @@ export function Abstract() {
             Co-author: Muhammad Owais, Faculty of Systems Design, Tokyo Metropolitan University, Japan.
           </Sidenote>
           <Sidenote n={2}>
-            Every number on this page comes from the manuscript and its public Zenodo archive.
+            Every number on this page comes from the manuscript and the public repository files (CSV/JSON) archived on Zenodo. The Kaggle archive includes
+            JPEG-converted slices originating from Cheng et&nbsp;al., so the two cohorts are not treated as statistically independent.
           </Sidenote>
         </>
       }
@@ -52,7 +53,7 @@ export function Abstract() {
             <div key={s.label} className={`border-b border-rule py-5 pr-4 ${i % 2 === 0 ? "" : "pl-4 md:pl-0"} md:border-b-0 md:pl-4 md:first:pl-0 md:[&:not(:last-child)]:border-r md:border-rule`}>
               <dt className="label">{s.label}</dt>
               <dd className="mt-2 font-serif text-4xl tracking-tight tabular-nums">
-                <Counter to={s.value} decimals={"decimals" in s ? s.decimals : 0} suffix={s.suffix} />
+                <Counter to={s.value} suffix={s.suffix} />
               </dd>
             </div>
           ))}

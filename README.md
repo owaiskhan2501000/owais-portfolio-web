@@ -8,7 +8,7 @@ Making medical images sharper without making things up.
 
 [![Live Site](https://img.shields.io/badge/Live-owais--portfolio--web.vercel.app-0d9488?style=for-the-badge&logo=vercel&logoColor=white)](https://owais-portfolio-web.vercel.app)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--2319--3284-A6CE39?style=for-the-badge&logo=orcid&logoColor=white)](https://orcid.org/0009-0005-2319-3284)
-[![Zenodo](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23467749-1682D4?style=for-the-badge)](https://doi.org/10.5281/zenodo.23467749)
+[![Zenodo](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23447803-1682D4?style=for-the-badge)](https://doi.org/10.5281/zenodo.23447803)
 
 ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
@@ -31,24 +31,30 @@ I'm a final-year **BS Computer Science** student at **Abbottabad University of S
 
 ## Featured research
 
-> **Benchmarking Off-the-Shelf Deep Learning Super-Resolution Models on Public Brain Tumor MRI: A CNN-versus-Transformer Comparison Without Fine-Tuning**
+> **Degradation-Induced Ranking Reversal in Off-the-Shelf Brain MRI Super-Resolution: A Dual-Cohort, Leakage-Controlled Evaluation**
 > Mohammad Owais\*, Muhammad Owais. AUST, Pakistan · Faculty of Systems Design, Tokyo Metropolitan University, Japan
-> *Under review at Visual Computing for Industry, Biomedicine, and Art (Springer Nature, SCIE). Submission ID VICO-D-26-00680*
+> *Manuscript in preparation for submission to Radiological Physics and Technology (Springer Nature).*
 
-| Method | Type | PSNR (mask) ↑ | SSIM (mask) ↑ | LPIPS ↓ | ResNet-18 Acc. ↑ |
-|---|---|---|---|---|---|
-| Bicubic | Interpolation | 28.35 dB | 0.824 | 0.240 | 84.0 % |
-| EDSR | CNN | 31.36 dB | 0.887 | 0.142 | 89.0 % |
-| Waifu2x | CNN | 30.67 dB | 0.876 | 0.145 | 87.6 % |
-| Real-ESRGAN | GAN | 24.05 dB | 0.752 | 0.207 | 86.7 % |
-| **SwinIR** | **Transformer** | **31.57 dB** | **0.889** | **0.138** | **89.6 %** |
+Seven 4× SR methods (bicubic, EDSR, Waifu2x, SwinIR-M, ESRGAN, Real-ESRNet, Real-ESRGAN) with frozen public weights, two public brain-tumor MRI cohorts (1,916 Kaggle + 750 Figshare Cheng slices = 2,666), three degradations (antialiased bicubic, k-space truncation + Rician noise, Gaussian blur + Rician noise) = **42 runs**, **55,986** per-slice metric rows, and ResNet-18 classification under five-fold cluster- or patient-grouped cross-validation.
 
-<sub>n = 2,000 slices, 4× upscaling, frozen pretrained weights. Original HR accuracy: 93.3 %. All paired Wilcoxon tests p &lt; 0.001 (Bonferroni-corrected).</sub>
+Head-mask PSNR (dB), Kaggle cohort — the ranking changes with the degradation:
 
-🔗 [Code (GitHub)](https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark) · [Zenodo archive](https://doi.org/10.5281/zenodo.23467749) · [Dataset (Kaggle)](https://doi.org/10.34740/KAGGLE/DSV/2645886)
+| Method | Bicubic | k-space + Rician | Blur + Rician |
+|---|---|---|---|
+| Bicubic interpolation | 28.51 | **23.38** | 26.37 |
+| EDSR | 31.51 | 21.44 | 26.72 |
+| Waifu2x | 30.83 | 21.97 | **26.88** |
+| SwinIR-M | **31.72** | 21.23 | 26.50 |
+| ESRGAN | 28.13 | 16.64 | 20.80 |
+| Real-ESRNet | 27.39 | 22.25 | 26.47 |
+| Real-ESRGAN | 24.09 | 20.97 | 24.13 |
+
+<sub>Best PSNR per column in bold. The live site has a cohort × degradation selector with the full PSNR / SSIM / LPIPS / accuracy table for all 42 runs. Every number is generated from `master_cross_degradation_summary.csv` and `results/downstream_5fold/*.json` of the benchmark repository and re-checked by `scripts/verify-results.py`. The Kaggle archive includes JPEG-converted slices originating from Cheng et al., so the two cohorts are not treated as statistically independent.</sub>
+
+🔗 [Code (GitHub)](https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark) · [Zenodo archive (concept DOI)](https://doi.org/10.5281/zenodo.23447803) · [Dataset (Kaggle)](https://doi.org/10.34740/KAGGLE/DSV/2645886) · [Dataset (Figshare)](https://figshare.com/articles/dataset/brain_tumor_dataset/1512427)
 
 <div align="center">
-<img src="docs/preview-research-dark.jpg" alt="Research section in night mode with a booktabs-style results table" width="900" />
+<img src="docs/preview-research-dark.jpg" alt="Research section in night mode with the cohort and degradation selector and the results table" width="900" />
 </div>
 
 ## Design: "The Manuscript"
@@ -57,8 +63,8 @@ Most developer portfolios share the same look: dark background, gradient glow, r
 
 - **Title page hero.** A masthead strip (volume, issue, ORCID), a large serif name, an author/affiliation block, and a plain portrait captioned as *Fig. 0*.
 - **Manuscript grid.** Each section has its § number and italic title in the left margin, the text in the middle, and Tufte-style **sidenotes** with red footnote marks on the right.
-- **Booktabs Table 1.** The real benchmark results, set with heavy top and bottom rules and the best value in each column in bold.
-- **Interactive Fig. 1.** A hand-drawn SVG of the perception–distortion plane (PSNR against LPIPS). It shows Real-ESRGAN's −4.30 dB drop, and hovering a table row highlights the matching point.
+- **Booktabs Table 1.** The real benchmark results for any of the six cohort × degradation views, set with heavy top and bottom rules and the best value in each column in bold.
+- **Interactive Fig. 1.** A hand-drawn SVG of the perception–distortion plane (PSNR against LPIPS). Switching the degradation animates the seven points and shows the ranking reversal; hovering a table row highlights the matching point.
 - **Paper and ink palette.** Warm paper, ink-black text, one red-pencil accent and a yellow highlighter mark. Square corners, hairline rules and a subtle paper-grain texture.
 - **Typography.** Fraunces (variable serif) for display, IBM Plex Sans for body text and IBM Plex Mono for figure labels.
 - **Day and night reading modes.** Night mode is a dark-paper version, not a generic dark theme.
@@ -106,7 +112,11 @@ owais-portfolio-web/
 │   └── ui/                   # section (manuscript grid + sidenotes) · reveal · counter · brand-icons
 ├── lib/
 │   ├── data.ts               # ← ALL portfolio content lives here
+│   ├── results-v3.ts         # generated: 42 runs + 6 HR oracles from the benchmark repo
 │   └── utils.ts
+├── scripts/
+│   ├── generate-results.py   # benchmark repo → lib/results-v3.ts
+│   └── verify-results.py     # independent check of the TS data and headline claims
 ├── public/
 │   ├── Mohammad_Owais_CV.pdf
 │   └── profile-hr.webp       # Portrait
@@ -158,10 +168,21 @@ You don't need to touch any components. Edit **`lib/data.ts`**:
 - `profile`: name, role, tagline, contact details, social links
 - `about`: abstract paragraphs, keywords/interests, headline stats
 - `keywords`: words in the scrolling ticker
-- `research`: manuscript details, results table, highlights, links
+- `research`: manuscript details, status, highlights, links (the numeric results come from `lib/results-v3.ts`, see below)
 - `projects`, `timeline`, `skills`, `certifications`, `languages`, `references`
 
 To replace the CV, overwrite `public/Mohammad_Owais_CV.pdf`.
+
+### Regenerating and verifying the results
+
+`lib/results-v3.ts` is generated, never typed by hand. Clone the benchmark repository next to this one, then:
+
+```bash
+python3 scripts/generate-results.py ../Brain-MRI-SR-Benchmark   # rewrites lib/results-v3.ts
+python3 scripts/verify-results.py   ../Brain-MRI-SR-Benchmark   # re-diffs TS vs CSV/JSON, checks 55,986 rows, 2,666 slices and the headline claims
+```
+
+Both scripts need Python 3 with `pandas`. The verifier exits non-zero if anything disagrees with the source files.
 
 ## Deployment (Vercel)
 
@@ -171,6 +192,19 @@ To replace the CV, overwrite `public/Mohammad_Owais_CV.pdf`.
 4. Deploy. Every push to `main` redeploys automatically.
 
 ## What changed from v1
+
+### Research content (v2.1: synchronised with benchmark v3)
+
+| Before (benchmark v1) | Now (benchmark v3) |
+|---|---|
+| 5 methods, 2,000 Kaggle slices | 7 methods, 1,916 Kaggle + 750 Figshare = 2,666 slices |
+| Antialiased bicubic only | Bicubic, k-space + Rician, blur + Rician (42 runs) |
+| 5 random splits (leaky) | Five-fold grouped CV by cluster ID / patient ID |
+| "SwinIR best on every metric" | Ranking reversal under realistic degradation |
+| Zenodo v1.0.1 DOI | Concept DOI 10.5281/zenodo.23447803 (always the latest version) |
+| Status: under review elsewhere | Manuscript in preparation for submission to Radiological Physics and Technology |
+
+### Site design
 
 | v1 (old) | v2 (this version) |
 |---|---|
