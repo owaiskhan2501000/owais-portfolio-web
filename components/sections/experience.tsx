@@ -34,10 +34,10 @@ export function Experience() {
       <div className="mt-14 grid gap-12 md:grid-cols-2">
         {/* References-style manuscript list */}
         <Reveal>
-          <h3 className="label">Manuscripts</h3>
-          {publications.map((p) => (
+          <h3 className="label">Manuscript &amp; software</h3>
+          {publications.map((p, i) => (
             <div key={p.title} className="mt-4 grid grid-cols-[2rem_1fr] border-t border-rule pt-4 text-[0.95rem] leading-relaxed">
-              <span className="font-mono text-xs text-red">[1]</span>
+              <span className="font-mono text-xs text-red">[{i + 1}]</span>
               <div>
                 <p className="text-ink-2">
                   <span className="text-ink">{p.authors}</span> ({p.year}). {p.title}. <em>{p.venue}</em>.

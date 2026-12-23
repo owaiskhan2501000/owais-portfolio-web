@@ -5,7 +5,7 @@
  * ─────────────────────────────────────────────────────────────
  */
 
-import { v3Hr, v3Rows, type CohortId, type DegradationId, type ModelId } from "./results-v3";
+import { fidelityRows, lesionRows, type ArmId, type CohortId, type FidelityRow, type ModelId } from "./results-v4";
 
 export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://owais-portfolio-web.vercel.app";
@@ -15,7 +15,7 @@ export const profile = {
   role: "Undergraduate Researcher",
   headline: "Medical Image Analysis · Brain MRI Super-Resolution · Computer Vision",
   tagline:
-    "I study when deep super-resolution models can be trusted on medical scans — measuring fidelity, hallucination and real diagnostic utility under reproducible protocols.",
+    "I study when deep super-resolution models can be trusted on medical scans: measuring fidelity, lesion-level detail and downstream task impact under reproducible protocols.",
   location: "Mianwali, Pakistan",
   email: "owaiskhan2501000@gmail.com",
   phone: "+92 314 6981530",
@@ -33,137 +33,155 @@ export const profile = {
 export const about = {
   paragraphs: [
     "I'm a final-year BS Computer Science student at Abbottabad University of Science and Technology (AUST), working at the intersection of deep learning and medical imaging.",
-    "My recent work — first-authored in collaboration with the Faculty of Systems Design, Tokyo Metropolitan University — benchmarks seven off-the-shelf super-resolution models (interpolation, CNN, GAN and Transformer) on two public brain-tumor MRI cohorts without fine-tuning. Rankings obtained under clean bicubic downsampling do not survive MR-style degradation: SwinIR leads on bicubic input, yet it falls below EDSR under k-space truncation and blur with Rician noise, and below plain bicubic interpolation under k-space truncation.",
-    "I care deeply about reproducibility: every result I publish ships with open code, deduplicated dataset manifests, per-slice metrics and an archived DOI.",
+    "My recent work, a first-author study with a co-author at the Faculty of Systems Design, Tokyo Metropolitan University, tests whether off-the-shelf super-resolution networks keep their ranking on brain MRI once a sampling-grid error is removed. They do not: EDSR and SwinIR gain about 3 dB over bicubic interpolation on clean inputs, then fall 2.4 to 2.9 dB below it under k-space truncation with Rician noise. The study also asks whether that change can be predicted, and what it costs for lesion segmentation and tumour classification.",
+    "I care about reproducibility, including correcting my own results: version 4 of the benchmark supersedes an earlier release, and ships its notebooks, tables, SHA-256 pins, verification scripts and an archived DOI.",
   ],
   interests: [
     "Brain MRI super-resolution",
     "Degradation mismatch & ranking reversal",
-    "Leakage-controlled evaluation",
-    "Perception–distortion trade-off",
-    "Hallucination & structural fidelity",
+    "Sampling-grid alignment",
+    "Patient-level, leakage-aware evaluation",
+    "Lesion-level fidelity",
     "Downstream diagnostic utility",
     "3D state-space models (Mamba / SSMs)",
     "Anatomy-aware reconstruction",
   ],
-  // All four figures are verified by scripts/verify-results.py against the v3 repository files.
+  // Checked by scripts/verify-results.py against the v4.0.0 repository tables.
   stats: [
-    { value: 2666, suffix: "", label: "MRI slices (1,916 + 750)" },
-    { value: 7, suffix: "", label: "SR models compared" },
-    { value: 42, suffix: "", label: "Runs: 2 cohorts × 3 degradations × 7 models" },
-    { value: 55986, suffix: "", label: "Per-slice metric rows released" },
+    { value: 212, suffix: "", label: "Patients, primary cohort (750 slices)" },
+    { value: 150, suffix: "", label: "IXI subjects for replication" },
+    { value: 13, suffix: "", label: "×4 methods (12 networks + bicubic)" },
+    { value: 210, suffix: "", label: "Task models trained (5 folds × 3 seeds)" },
   ],
 };
 
 /* ─────────────── Featured research ─────────────── */
 
-export type { CohortId, DegradationId, ModelId };
+export type { ArmId, CohortId, ModelId };
 
-export const modelMeta: Record<ModelId, { label: string; type: "Interpolation" | "CNN" | "GAN" | "Transformer"; pretrain: string }> = {
-  Bicubic: { label: "Bicubic", type: "Interpolation", pretrain: "none" },
-  EDSR: { label: "EDSR", type: "CNN", pretrain: "bicubic + L1" },
-  Waifu2x: { label: "Waifu2x", type: "CNN", pretrain: "pixel loss" },
-  SwinIR: { label: "SwinIR-M", type: "Transformer", pretrain: "bicubic + L1" },
-  ESRGAN: { label: "ESRGAN", type: "GAN", pretrain: "bicubic + GAN" },
-  RealESRNet: { label: "Real-ESRNet", type: "CNN", pretrain: "blind + L1" },
-  RealESRGAN: { label: "Real-ESRGAN", type: "GAN", pretrain: "blind + GAN" },
+export type Family = "Interpolation" | "CNN" | "GAN" | "Transformer";
+
+/** blind = trained on randomised blur/noise/compression; loss "adv" = adversarial. */
+export const modelMeta: Record<ModelId, { label: string; family: Family; training: string }> = {
+  Bicubic: { label: "Bicubic", family: "Interpolation", training: "none" },
+  RRDB_PSNR: { label: "RRDB-PSNR", family: "CNN", training: "bicubic · L1" },
+  SwinIR: { label: "SwinIR-M", family: "Transformer", training: "bicubic · L1" },
+  SwinIR_S: { label: "SwinIR-S", family: "Transformer", training: "bicubic · L1" },
+  EDSR: { label: "EDSR", family: "CNN", training: "bicubic · L1" },
+  Waifu2x: { label: "Waifu2x", family: "CNN", training: "non-blind · pixel" },
+  BSRNet: { label: "BSRNet", family: "CNN", training: "blind · L1" },
+  ESRGAN: { label: "ESRGAN", family: "GAN", training: "bicubic · adv." },
+  SwinIR_M_real_PSNR: { label: "SwinIR-M real", family: "Transformer", training: "blind · L1" },
+  RealESRNet: { label: "Real-ESRNet", family: "CNN", training: "blind · L1" },
+  BSRGAN: { label: "BSRGAN", family: "GAN", training: "blind · adv." },
+  SwinIR_M_real_GAN: { label: "SwinIR-M real-GAN", family: "GAN", training: "blind · adv." },
+  RealESRGAN: { label: "Real-ESRGAN", family: "GAN", training: "blind · adv." },
 };
 
-export const cohortMeta: Record<CohortId, { label: string; short: string; n: number; groups: string; groupLabel: string }> = {
-  kaggle: { label: "Kaggle composite", short: "Kaggle", n: 1916, groups: "1,584 pHash clusters", groupLabel: "cluster_id" },
-  figshare: { label: "Figshare Cheng", short: "Figshare", n: 750, groups: "212 patients", groupLabel: "patient ID" },
+export const cohortMeta: Record<CohortId, { label: string; short: string; unit: string; detail: string }> = {
+  figshare: { label: "Figshare (primary)", short: "Figshare · 212 patients", unit: "patient", detail: "212 patients, 750 contrast-enhanced T1 slices with tumour masks" },
+  ixi: { label: "IXI (replication)", short: "IXI · 150 subjects", unit: "subject", detail: "150 subjects, 300 T1 slices, nominally healthy" },
 };
 
-export const degradationMeta: Record<DegradationId, { label: string; short: string; blurb: string }> = {
-  bicubic: { label: "Antialiased bicubic", short: "Bicubic", blurb: "clean 4\u00d7 antialiased bicubic downsampling" },
-  kspace_rician: { label: "k-space truncation + Rician noise", short: "k-space + Rician", blurb: "central 1/4 \u00d7 1/4 k-space retained, Rician noise \u03c3 = 5.0" },
-  blur_rician: { label: "Gaussian blur + Rician noise", short: "Blur + Rician", blurb: "Gaussian blur \u03c3 = 1.6, 4\u00d7 decimation, Rician noise \u03c3 = 5.0" },
+export const armMeta: Record<ArmId, { label: string; short: string; blurb: string }> = {
+  bicubic: { label: "Antialiased bicubic, noise-free", short: "Clean bicubic", blurb: "4× antialiased bicubic downsampling" },
+  kspace: { label: "Aligned k-space truncation + Rician noise", short: "k-space + Rician", blurb: "grid-aligned central k-space truncation, Rician noise σ = 5" },
+  blur: { label: "Gaussian blur + Rician noise", short: "Blur + Rician", blurb: "7×7 Gaussian blur (σ = 1.6), 4× bicubic resize, Rician noise σ = 5" },
 };
 
-export const cohortOrder: CohortId[] = ["kaggle", "figshare"];
-export const degradationOrder: DegradationId[] = ["bicubic", "kspace_rician", "blur_rician"];
-export const modelOrder: ModelId[] = ["Bicubic", "EDSR", "Waifu2x", "SwinIR", "ESRGAN", "RealESRNet", "RealESRGAN"];
+export const cohortOrder: CohortId[] = ["figshare", "ixi"];
+export const armOrder: ArmId[] = ["bicubic", "kspace", "blur"];
 
-export type SRResult = {
-  model: ModelId;
-  method: string;
-  type: "Interpolation" | "CNN" | "GAN" | "Transformer";
-  psnr: number; // head-mask PSNR (dB)
-  ssim: number; // head-mask SSIM
-  lpips: number; // full-frame LPIPS
-  acc: number; // 5-fold grouped ResNet-18 accuracy, mean (%)
-  accSd: number;
-  delta: number; // \u0394 PSNR vs plain bicubic interpolation in the same run (dB)
-};
+export type SRResult = FidelityRow & { method: string; family: Family; training: string; tumour: number | null };
 
-/** The seven results of one cohort \u00d7 degradation view (all numbers from lib/results-v3.ts). */
-export function getView(cohort: CohortId, degradation: DegradationId): SRResult[] {
-  const rows = v3Rows.filter((r) => r.cohort === cohort && r.degradation === degradation);
-  const base = rows.find((r) => r.model === "Bicubic")!.psnr;
-  return modelOrder.map((m) => {
-    const r = rows.find((x) => x.model === m)!;
-    return {
-      model: m,
-      method: modelMeta[m].label,
-      type: modelMeta[m].type,
-      psnr: r.psnr,
-      ssim: r.ssim,
-      lpips: r.lpips,
-      acc: r.acc,
-      accSd: r.accSd,
-      delta: r.psnr - base,
-    };
-  });
+/** All methods of one cohort × degradation view (numbers from lib/results-v4.ts). */
+export function getView(cohort: CohortId, arm: ArmId): SRResult[] {
+  return fidelityRows
+    .filter((r) => r.cohort === cohort && r.arm === arm)
+    .map((r) => ({
+      ...r,
+      method: modelMeta[r.model].label,
+      family: modelMeta[r.model].family,
+      training: modelMeta[r.model].training,
+      // tumour masks exist for the Figshare cohort only
+      tumour: cohort === "figshare" ? (lesionRows.find((l) => l.arm === arm && l.model === r.model)?.tumour ?? null) : null,
+    }));
 }
 
-export function getHrAccuracy(cohort: CohortId, degradation: DegradationId): { acc: number; sd: number } {
-  const h = v3Hr.find((x) => x.cohort === cohort && x.degradation === degradation)!;
-  return { acc: h.acc, sd: h.sd };
-}
-
-/** Name of the best model per metric in a view (ties are impossible at the stored precision). */
+/** Name of the best model per metric in a view. */
 export function bestOf(view: SRResult[]) {
-  const top = (k: "psnr" | "ssim" | "acc", dir: 1 | -1 = 1) => view.reduce((a, b) => (dir * (b[k] - a[k]) > 0 ? b : a)).model;
   return {
-    psnr: top("psnr"),
-    ssim: top("ssim"),
+    psnr: view.reduce((a, b) => (b.psnr > a.psnr ? b : a)).model,
+    ssim: view.reduce((a, b) => (b.ssim > a.ssim ? b : a)).model,
     lpips: view.reduce((a, b) => (b.lpips < a.lpips ? b : a)).model,
-    // best *learned* model on downstream accuracy (plain bicubic interpolation is the reference, not a candidate)
-    acc: view.filter((r) => r.model !== "Bicubic").reduce((a, b) => (b.acc > a.acc ? b : a)).model,
   };
 }
 
-export const manuscriptStatus = "Manuscript in preparation for submission to Radiological Physics and Technology (Springer Nature).";
+export const journal = "Discover Computer Vision (Springer Nature)";
+export const manuscriptStatus = `Submitted to ${journal}, 2026.`;
 
 export const research = {
-  title: "Degradation-Induced Ranking Reversal in Off-the-Shelf Brain MRI Super-Resolution: A Dual-Cohort, Leakage-Controlled Evaluation",
+  title:
+    "Degradation-Induced Ranking Reversal in Off-the-Shelf Brain MRI Super-Resolution: Sampling-Grid Alignment, Held-Out SNR Crossover Prediction, and Lesion-Level Task Impact",
   short: "Degradation-Induced Ranking Reversal in Brain MRI Super-Resolution",
   authors: "Mohammad Owais*, Muhammad Owais",
   affiliations:
-    "Abbottabad University of Science and Technology, Pakistan \u00b7 Faculty of Systems Design, Tokyo Metropolitan University, Japan",
-  venue: "Radiological Physics and Technology (Springer Nature)",
-  venueUrl: "https://link.springer.com/journal/12194",
+    "Abbottabad University of Science and Technology, Pakistan · Faculty of Systems Design, Tokyo Metropolitan University, Japan",
+  venue: journal,
+  venueUrl: "https://link.springer.com/journal/44584",
   status: manuscriptStatus,
-  period: "Jun 2026 \u2013 Present",
+  period: "Jun 2026 – Present",
   role: "First & Corresponding Author",
   summary:
-    "Seven 4\u00d7 single-image SR methods (bicubic interpolation, EDSR, Waifu2x, SwinIR-M, ESRGAN, Real-ESRNet and Real-ESRGAN) were evaluated with frozen, public weights on two public brain-tumor MRI cohorts \u2014 1,916 deduplicated Kaggle slices (1,584 pHash clusters) and 750 Figshare Cheng T1-CE slices (212 patients) \u2014 under three degradations: antialiased bicubic, k-space truncation with Rician noise, and Gaussian blur with Rician noise (42 runs). Fidelity is scored inside a head mask (PSNR/SSIM) with full-frame LPIPS, paired bootstrap CIs and Wilcoxon tests, and a ResNet-18 classifier under five-fold cluster- or patient-grouped cross-validation with zero leakage.",
-  highlights: [
-    "Under clean bicubic downsampling SwinIR-M ranks first on both cohorts (31.72 and 33.80 dB head-mask PSNR) and Real-ESRGAN last (24.09 and 25.29 dB).",
-    "Under k-space + Rician and blur + Rician the ranking reverses in a metric-dependent way: SwinIR-M falls 0.20\u20130.29 dB below EDSR, plain bicubic interpolation has the highest PSNR under k-space truncation on both cohorts, and ESRGAN collapses (down to 16.64 dB and 43.33% accuracy).",
-    "Real-ESRNet leads SSIM in all four realistic runs yet trails bicubic in classification, while Real-ESRGAN has the highest downstream accuracy among learned models (81.67\u201390.26%).",
-    "Pretraining\u2013degradation alignment (up to a 9.18 dB swing) and loss objective (+1.28 to +3.77 dB) outweigh the CNN-versus-Transformer backbone choice; every number is reproducible from the public repository.",
+    "Twelve frozen 4× super-resolution checkpoints and bicubic interpolation, evaluated on brain MRI under clean bicubic, grid-aligned k-space and Gaussian blur degradation. The patient is the unit of analysis, IXI provides an independent replication, a two-parameter noise model is frozen before held-out scoring, and segmentation and classification are tested in three training regimes.",
+  hypotheses: [
+    {
+      id: "H1",
+      question: "Does the ranking reversal survive sampling-grid alignment?",
+      verdict: "Supported",
+      answer:
+        "Yes. With the shift below 0.05 px, all five non-blind distortion-oriented checkpoints exceed interpolation on clean inputs and fall below it under k-space truncation with noise.",
+    },
+    {
+      id: "H2",
+      question: "Can the noise level at which two methods cross be predicted?",
+      verdict: "Within a cohort only",
+      answer:
+        "Crossover events: 87–92% accuracy on 152 held-out Figshare patients, 65–68% on IXI without recalibration. The error model itself fails for most blind and adversarial checkpoints.",
+    },
+    {
+      id: "H3",
+      question: "Is the loss in downstream tasks recovered by retraining?",
+      verdict: "Classification yes, segmentation partly",
+      answer:
+        "Retraining on interpolated low-resolution images recovers 57–64% of the Dice gap and brings accuracy within 0.7–1.7 points of the high-resolution reference.",
+    },
   ],
+  highlights: [
+    "EDSR and SwinIR-M gain +2.99 and +3.16 dB over interpolation on clean inputs, then lose 2.35 and 2.87 dB under aligned k-space truncation at an in-mask SNR near 14. The loss replicates on IXI (−0.60 and −0.90 dB).",
+    "On Figshare, all five matched pretraining contrasts change sign in the noisy k-space arm; the four adversarial-loss contrasts stay negative in every arm. BSRNet is the only learned checkpoint above interpolation in all three arms.",
+    "The reversal holds inside the tumour: in the k-space arm EDSR is 2.44 dB and SwinIR-M 3.28 dB below interpolation there. A bicubic-trained GAN (ESRGAN) should not be applied to noisy MRI at all.",
+    "In the k-space arm, training on interpolated images raises Dice from 0.593 to 0.651 (high-resolution reference 0.695) and classification accuracy from 73.6% to 87.3% (reference 89.0%).",
+  ],
+  limitations: [
+    "Degradation is simulated on reconstructed magnitude images, with one noise realisation per slice.",
+    "4× and 2-D only; lesion-level and task results come from a single tumour source.",
+    "Matched contrasts compare public checkpoints, so they are not controlled ablations.",
+    "No claim of diagnostic benefit or clinical safety.",
+  ],
+  correction:
+    "Version 4 supersedes my earlier v3 release, which had a 1.5-pixel offset in the k-space degradation, treated a Kaggle collection that largely overlaps Figshare as a second cohort, and rested classifier claims on one seed. The v3 numbers should not be cited.",
   links: {
     code: "https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark",
     zenodo: "https://doi.org/10.5281/zenodo.23447803",
-    dataset: "https://doi.org/10.34740/KAGGLE/DSV/2645886",
-    datasetFigshare: "https://figshare.com/articles/dataset/brain_tumor_dataset/1512427",
+    zenodoVersion: "https://doi.org/10.5281/zenodo.25512778",
+    errata: "https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark/blob/main/ERRATA.md",
+    datasetFigshare: "https://doi.org/10.6084/m9.figshare.1512427",
+    datasetIxi: "https://brain-development.org/ixi-dataset/",
   },
-  tags: ["PyTorch", "SwinIR", "EDSR", "ESRGAN", "Real-ESRGAN", "Waifu2x", "ResNet-18", "LPIPS", "Wilcoxon", "k-space", "Rician noise"],
 };
 
-/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Publications \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */
+/* ─────────────── Publications ─────────────── */
 
 export const publications = [
   {
@@ -173,10 +191,18 @@ export const publications = [
     venue: research.venue,
     status: research.status,
     links: [
-      { label: "Target journal", href: research.venueUrl },
+      { label: "Journal", href: research.venueUrl },
       { label: "Code", href: research.links.code },
-      { label: "Zenodo", href: research.links.zenodo },
+      { label: "Errata (v3)", href: research.links.errata },
     ],
+  },
+  {
+    year: "2026",
+    authors: "Owais, Mohammad, & Owais, Muhammad.",
+    title: "Brain-MRI-SR-Benchmark v4.0.0: sampling-grid-aligned, patient-level evaluation of off-the-shelf brain MRI super-resolution",
+    venue: "Zenodo",
+    status: "Archived software and result tables · MIT License",
+    links: [{ label: "doi:10.5281/zenodo.25512778", href: research.links.zenodoVersion }],
   },
 ];
 
@@ -216,11 +242,11 @@ export const projects = [
   },
   {
     title: "Brain-MRI-SR-Benchmark (Open Source)",
-    badge: "MIT License",
+    badge: "MIT License · v4.0.0",
     period: "2026",
     description:
-      "The complete end-to-end evaluation pipeline behind my manuscript: the v3 master notebook, deduplicated cohort manifests with dedup reports, 55,986 per-slice metric rows, the 42-run summary table, grouped five-fold classification results and factorial statistics — archived on Zenodo.",
-    points: ["SR_Master_Pipeline_v3.ipynb", "Clean manifests + dedup reports", "Concept DOI: 10.5281/zenodo.23447803"],
+      "Code, run summaries, tables and figures behind my manuscript: five Colab notebooks (alignment fix, overlap audit and IXI replication, checkpoint grid, SNR crossover, lesion-level tasks), SHA-256 provenance for data, checkpoints and folds, and scripts that verify the shipped results.",
+    points: ["Registration test for SR benchmarks", "Patient-level statistics + provenance pins", "Concept DOI: 10.5281/zenodo.23447803"],
     tags: ["Reproducibility", "Jupyter", "Zenodo", "Statistics"],
     icon: "database",
     featured: true,
@@ -236,7 +262,7 @@ export const timeline = [
     title: "Undergraduate Researcher — First & Corresponding Author",
     org: "In collaboration with Faculty of Systems Design, Tokyo Metropolitan University, Japan",
     description:
-      "Designed and executed a reproducible, leakage-controlled benchmark of seven SR methods across two brain tumor MRI cohorts and three degradation regimes (42 runs); manuscript in preparation for submission to Radiological Physics and Technology (Springer Nature).",
+      "Ran the experiments and curated the data and code for a patient-level benchmark of 13 super-resolution methods on brain MRI, with IXI replication, held-out crossover prediction and lesion-level tasks. " + manuscriptStatus,
     kind: "research",
   },
   {
@@ -263,12 +289,17 @@ export const skills = [
   {
     group: "Deep Learning & Vision",
     icon: "cpu",
-    items: ["PyTorch", "Torchvision", "timm", "OpenCV", "EDSR", "SwinIR", "Real-ESRGAN", "ESRGAN", "Waifu2x", "ResNet-18"],
+    items: ["PyTorch", "Torchvision", "timm", "OpenCV", "EDSR", "SwinIR", "BSRGAN", "Real-ESRGAN", "ESRGAN", "Waifu2x", "U-Net", "ResNet-18"],
   },
   {
     group: "Medical Image Processing",
     icon: "scan",
     items: ["NiBabel", "SimpleITK", "scikit-image", "NIfTI volumes", "RAS orientation", "N4 bias correction", "Head-mask segmentation", "3D patches"],
+  },
+  {
+    group: "Evaluation & Statistics",
+    icon: "flask",
+    items: ["Patient-level bootstrap", "Wilcoxon + Holm", "McNemar tests", "Grouped cross-validation", "PSNR / SSIM / LPIPS", "Dice / HD95"],
   },
   {
     group: "Tools & Reproducibility",
@@ -332,21 +363,21 @@ export const keywords = [
   "Off-the-shelf evaluation",
   "Degradation mismatch",
   "Ranking reversal",
-  "Leakage control",
+  "Sampling-grid alignment",
   "k-space truncation",
   "Rician noise",
-  "Transformer",
-  "Perception–distortion trade-off",
-  "Hallucination",
-  "Medical image analysis",
+  "SNR crossover",
+  "Lesion-level fidelity",
+  "Tumour segmentation",
+  "Patient-level bootstrap",
+  "Dataset leakage audit",
   "SwinIR",
   "EDSR",
+  "BSRGAN",
   "Real-ESRGAN",
-  "Waifu2x",
-  "ResNet-18",
+  "U-Net",
   "LPIPS",
-  "Grouped cross-validation",
-  "Wilcoxon signed-rank",
+  "IXI",
   "NIfTI",
   "Reproducibility",
 ] as const;

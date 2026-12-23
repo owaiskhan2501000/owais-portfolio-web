@@ -31,30 +31,42 @@ I'm a final-year **BS Computer Science** student at **Abbottabad University of S
 
 ## Featured research
 
-> **Degradation-Induced Ranking Reversal in Off-the-Shelf Brain MRI Super-Resolution: A Dual-Cohort, Leakage-Controlled Evaluation**
+> **Degradation-Induced Ranking Reversal in Off-the-Shelf Brain MRI Super-Resolution: Sampling-Grid Alignment, Held-Out SNR Crossover Prediction, and Lesion-Level Task Impact**
 > Mohammad Owais\*, Muhammad Owais. AUST, Pakistan · Faculty of Systems Design, Tokyo Metropolitan University, Japan
-> *Manuscript in preparation for submission to Radiological Physics and Technology (Springer Nature).*
+> *Submitted to Discover Computer Vision (Springer Nature), 2026.*
 
-Seven 4× SR methods (bicubic, EDSR, Waifu2x, SwinIR-M, ESRGAN, Real-ESRNet, Real-ESRGAN) with frozen public weights, two public brain-tumor MRI cohorts (1,916 Kaggle + 750 Figshare Cheng slices = 2,666), three degradations (antialiased bicubic, k-space truncation + Rician noise, Gaussian blur + Rician noise) = **42 runs**, **55,986** per-slice metric rows, and ResNet-18 classification under five-fold cluster- or patient-grouped cross-validation.
+Twelve frozen 4× super-resolution checkpoints and bicubic interpolation, evaluated on **750** contrast-enhanced T1 slices from **212** patients (Figshare), with seven of the methods replicated on **150** IXI subjects. Three degradations: antialiased bicubic, grid-aligned k-space truncation + Rician noise, and Gaussian blur + Rician noise. The patient is the unit of analysis.
 
-Head-mask PSNR (dB), Kaggle cohort — the ranking changes with the degradation:
+Head-mask PSNR (dB), Figshare, per-patient means, noise level 5 in the two noisy arms:
 
-| Method | Bicubic | k-space + Rician | Blur + Rician |
+| Method | Bicubic | Aligned k-space + Rician | Blur + Rician |
 |---|---|---|---|
-| Bicubic interpolation | 28.51 | **23.38** | 26.37 |
-| EDSR | 31.51 | 21.44 | 26.72 |
-| Waifu2x | 30.83 | 21.97 | **26.88** |
-| SwinIR-M | **31.72** | 21.23 | 26.50 |
-| ESRGAN | 28.13 | 16.64 | 20.80 |
-| Real-ESRNet | 27.39 | 22.25 | 26.47 |
-| Real-ESRGAN | 24.09 | 20.97 | 24.13 |
+| Bicubic interpolation | 30.72 | 29.87 | 28.26 |
+| RRDB-PSNR | **34.02** | 27.43 | 28.35 |
+| SwinIR-M | 33.88 | 27.00 | 28.03 |
+| SwinIR-S | 33.87 | 27.39 | 28.33 |
+| EDSR | 33.71 | 27.52 | 28.33 |
+| Waifu2x | 33.03 | 28.49 | 28.58 |
+| BSRNet | 31.02 | **30.07** | **29.47** |
+| ESRGAN | 29.95 | 18.74 | 21.45 |
+| SwinIR-M real-SR (PSNR) | 29.29 | 28.43 | 28.61 |
+| Real-ESRNet | 29.01 | 27.90 | 27.86 |
+| BSRGAN | 27.38 | 27.47 | 27.69 |
+| SwinIR-M real-SR (GAN) | 25.26 | 24.50 | 24.74 |
+| Real-ESRGAN | 25.25 | 25.02 | 25.32 |
 
-<sub>Best PSNR per column in bold. The live site has a cohort × degradation selector with the full PSNR / SSIM / LPIPS / accuracy table for all 42 runs. Every number is generated from `master_cross_degradation_summary.csv` and `results/downstream_5fold/*.json` of the benchmark repository and re-checked by `scripts/verify-results.py`. The Kaggle archive includes JPEG-converted slices originating from Cheng et al., so the two cohorts are not treated as statistically independent.</sub>
+Three hypotheses, reported with their limits:
 
-🔗 [Code (GitHub)](https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark) · [Zenodo archive (concept DOI)](https://doi.org/10.5281/zenodo.23447803) · [Dataset (Kaggle)](https://doi.org/10.34740/KAGGLE/DSV/2645886) · [Dataset (Figshare)](https://figshare.com/articles/dataset/brain_tumor_dataset/1512427)
+- **Ranking reversal (H1): supported.** EDSR and SwinIR-M gain 2.99 and 3.16 dB over interpolation on clean inputs, then lose 2.35 and 2.87 dB under aligned k-space degradation (0.60 and 0.90 dB on IXI).
+- **Predictable crossover (H2): within a cohort only.** A two-parameter noise-gain model classified crossover events with 87–92% accuracy on 152 held-out patients, but 65–68% on IXI without recalibration. The error model itself fails in 61 of 78 cells.
+- **Task relevance (H3): classification yes, segmentation partly.** In the k-space arm, retraining on interpolated images raised Dice from 0.593 to 0.651 (high-resolution reference 0.695) and accuracy from 73.6% to 87.3% (reference 89.0%), across 210 trained task models.
+
+<sub>The numbers in the figures and tables are generated from the benchmark repository (v4.0.0) by `scripts/generate-results.py` and re-checked by `scripts/verify-results.py`. v4.0.0 supersedes the v3 results: see [ERRATA.md](https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark/blob/main/ERRATA.md).</sub>
+
+🔗 [Code (GitHub)](https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark) · [Zenodo v4.0.0](https://doi.org/10.5281/zenodo.25512778) · [All versions](https://doi.org/10.5281/zenodo.23447803) · [Dataset (Figshare)](https://doi.org/10.6084/m9.figshare.1512427) · [Dataset (IXI)](https://brain-development.org/ixi-dataset/)
 
 <div align="center">
-<img src="docs/preview-research-dark.jpg" alt="Research section in night mode with the cohort and degradation selector and the results table" width="900" />
+<img src="docs/preview-research-dark.jpg" alt="Research section in night mode: the noise-sweep figure with observed and predicted error curves" width="900" />
 </div>
 
 ## Design: "The Manuscript"
@@ -63,8 +75,9 @@ Most developer portfolios share the same look: dark background, gradient glow, r
 
 - **Title page hero.** A masthead strip (volume, issue, ORCID), a large serif name, an author/affiliation block, and a plain portrait captioned as *Fig. 0*.
 - **Manuscript grid.** Each section has its § number and italic title in the left margin, the text in the middle, and Tufte-style **sidenotes** with red footnote marks on the right.
-- **Booktabs Table 1.** The real benchmark results for any of the six cohort × degradation views, set with heavy top and bottom rules and the best value in each column in bold.
-- **Interactive Fig. 1.** A hand-drawn SVG of the perception–distortion plane (PSNR against LPIPS). Switching the degradation animates the seven points and shows the ranking reversal; hovering a table row highlights the matching point.
+- **Fig. 1 and Table 1.** Choose a cohort and a degradation: a dot plot shows how far each network moves relative to plain interpolation, and a booktabs table lists PSNR, SSIM, LPIPS, confidence intervals and tumour-region differences.
+- **Fig. 2 and Table 2.** A hand-drawn SVG of error against noise level, observed and predicted, for any method against interpolation, followed by the held-out crossover scores.
+- **Fig. 3.** Segmentation Dice and classification accuracy before and after retraining on the degraded domain.
 - **Paper and ink palette.** Warm paper, ink-black text, one red-pencil accent and a yellow highlighter mark. Square corners, hairline rules and a subtle paper-grain texture.
 - **Typography.** Fraunces (variable serif) for display, IBM Plex Sans for body text and IBM Plex Mono for figure labels.
 - **Day and night reading modes.** Night mode is a dark-paper version, not a generic dark theme.
@@ -77,7 +90,7 @@ Most developer portfolios share the same look: dark background, gradient glow, r
 - **SEO.** Metadata API, an auto-generated Open Graph image, JSON-LD `Person` schema, a sitemap, robots.txt and a web manifest.
 - **Fast.** Fully static pages, `next/image` (AVIF/WebP), self-hosted fonts, and no video files.
 - **Contact form.** Uses Web3Forms with a honeypot field for spam. Without an API key, it opens the visitor's email client instead.
-- **All content in one file.** Everything shown on the site lives in `lib/data.ts`.
+- **Content in one place.** Profile and research text live in `lib/data.ts`; figure and table captions sit next to their figures in `components/research/`.
 
 ## Tech stack
 
@@ -109,14 +122,16 @@ owais-portfolio-web/
 │   ├── footer.tsx
 │   ├── theme-provider.tsx · theme-toggle.tsx
 │   ├── sections/             # hero · abstract · research · projects · experience · skills · contact
-│   └── ui/                   # section (manuscript grid + sidenotes) · reveal · counter · brand-icons
+│   ├── research/             # fidelity (Fig. 1, Table 1) · sweep (Fig. 2, Table 2) · tasks (Fig. 3)
+│   └── ui/                   # section (manuscript grid + sidenotes) · segmented · reveal · counter · brand-icons
 ├── lib/
-│   ├── data.ts               # ← ALL portfolio content lives here
-│   ├── results-v3.ts         # generated: 42 runs + 6 HR oracles from the benchmark repo
+│   ├── data.ts               # ← profile, research and CV-style content
+│   ├── results-v4.ts         # generated from the benchmark repo (do not edit)
 │   └── utils.ts
 ├── scripts/
-│   ├── generate-results.py   # benchmark repo → lib/results-v3.ts
-│   └── verify-results.py     # independent check of the TS data and headline claims
+│   ├── generate-results.py   # benchmark repo → lib/results-v4.ts
+│   └── verify-results.py     # independent check of the data and headline claims
+├── cv/                       # LaTeX source and photo of the CV
 ├── public/
 │   ├── Mohammad_Owais_CV.pdf
 │   └── profile-hr.webp       # Portrait
@@ -163,26 +178,35 @@ npm run dev
 
 ## Updating content
 
-You don't need to touch any components. Edit **`lib/data.ts`**:
+Most changes only need **`lib/data.ts`**. Some figure captions and section text are written inside `components/`, so search there too when a research number changes.
 
 - `profile`: name, role, tagline, contact details, social links
 - `about`: abstract paragraphs, keywords/interests, headline stats
 - `keywords`: words in the scrolling ticker
-- `research`: manuscript details, status, highlights, links (the numeric results come from `lib/results-v3.ts`, see below)
+- `research`: title, summary, hypotheses, highlights, limitations, links (the numeric results come from `lib/results-v4.ts`, see below)
+- `journal` and `manuscriptStatus`: where the paper stands. When it changes, update these two, then the CV and this README
 - `projects`, `timeline`, `skills`, `certifications`, `languages`, `references`
 
-To replace the CV, overwrite `public/Mohammad_Owais_CV.pdf`.
+### Updating the CV
+
+The CV is typeset from `cv/Mohammad_Owais_CV.tex` (needs TeX Live with `cochineal`, `cabin`, `inconsolata` and `fontawesome5`):
+
+```bash
+cd cv
+pdflatex Mohammad_Owais_CV.tex
+cp Mohammad_Owais_CV.pdf ../public/
+```
 
 ### Regenerating and verifying the results
 
-`lib/results-v3.ts` is generated, never typed by hand. Clone the benchmark repository next to this one, then:
+`lib/results-v4.ts` is generated, never typed by hand. Clone the benchmark repository next to this one, then:
 
 ```bash
-python3 scripts/generate-results.py ../Brain-MRI-SR-Benchmark   # rewrites lib/results-v3.ts
-python3 scripts/verify-results.py   ../Brain-MRI-SR-Benchmark   # re-diffs TS vs CSV/JSON, checks 55,986 rows, 2,666 slices and the headline claims
+python3 scripts/generate-results.py ../Brain-MRI-SR-Benchmark   # rewrites lib/results-v4.ts
+python3 scripts/verify-results.py   ../Brain-MRI-SR-Benchmark   # recomputes from per-patient and per-slice files
 ```
 
-Both scripts need Python 3 with `pandas`. The verifier exits non-zero if anything disagrees with the source files.
+Both scripts need Python 3 with `pandas` (the verifier also uses `numpy`). The verifier exits non-zero if anything disagrees with the source files.
 
 ## Deployment (Vercel)
 
@@ -193,16 +217,15 @@ Both scripts need Python 3 with `pandas`. The verifier exits non-zero if anythin
 
 ## What changed from v1
 
-### Research content (v2.1: synchronised with benchmark v3)
+### Research content (synchronised with benchmark v4.0.0)
 
-| Before (benchmark v1) | Now (benchmark v3) |
+| Before (benchmark v3) | Now (benchmark v4.0.0) |
 |---|---|
-| 5 methods, 2,000 Kaggle slices | 7 methods, 1,916 Kaggle + 750 Figshare = 2,666 slices |
-| Antialiased bicubic only | Bicubic, k-space + Rician, blur + Rician (42 runs) |
-| 5 random splits (leaky) | Five-fold grouped CV by cluster ID / patient ID |
-| "SwinIR best on every metric" | Ranking reversal under realistic degradation |
-| Zenodo v1.0.1 DOI | Concept DOI 10.5281/zenodo.23447803 (always the latest version) |
-| Status: under review elsewhere | Manuscript in preparation for submission to Radiological Physics and Technology |
+| 7 methods | 12 frozen checkpoints + bicubic interpolation |
+| Kaggle + Figshare treated as two cohorts | Figshare (primary) + IXI; Kaggle overlaps Figshare and is not a second cohort |
+| k-space simulation offset by 1.5 pixels | Sampling grid aligned (below 0.05 pixel) |
+| One-seed classification | Segmentation and classification, patient-grouped folds, three seeds |
+| Manuscript in preparation | Submitted to Discover Computer Vision |
 
 ### Site design
 

@@ -8,7 +8,7 @@ export function Skills() {
       id="skills"
       num="5"
       title="Methods & tools"
-      aside={<Sidenote n={7}>All experiments were run on Google Colab (CUDA, T4), and every release is archived on Zenodo.</Sidenote>}
+      aside={<Sidenote n={7}>The benchmark experiments were run on a single NVIDIA Tesla T4 in Google Colab, and the releases are archived on Zenodo.</Sidenote>}
     >
       <Reveal>
         <dl className="border-t border-rule-strong">

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { keywords, profile } from "@/lib/data";
+import { keywords, profile, research } from "@/lib/data";
 import { Reveal } from "@/components/ui/reveal";
 
 /**
@@ -44,8 +44,8 @@ export function Hero() {
 
             <Reveal delay={0.12}>
               <p className="mt-8 max-w-2xl font-serif text-xl leading-snug text-ink-2 sm:text-2xl md:text-[1.7rem]">
-                I study when super-resolution networks can be <span className="marker text-ink">trusted on medical scans</span> — and when they quietly
-                start inventing anatomy.
+                I study when super-resolution networks can be <span className="marker text-ink">trusted on medical scans</span>, and when their ranking on clean
+                benchmarks stops holding.
               </p>
             </Reveal>
 
@@ -94,7 +94,7 @@ export function Hero() {
               </div>
               <figcaption className="mt-3 text-[0.8125rem] leading-snug text-ink-2">
                 <span className="font-mono text-[0.7rem] text-red">Fig. 0 </span>
-                The author. First manuscript in preparation for submission to <em>Radiological Physics and Technology</em> (Springer Nature).
+                The author. First manuscript: {research.status.charAt(0).toLowerCase() + research.status.slice(1)}
               </figcaption>
             </figure>
           </Reveal>

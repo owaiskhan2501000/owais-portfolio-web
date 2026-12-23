@@ -15,8 +15,8 @@ export function Abstract() {
             Co-author: Muhammad Owais, Faculty of Systems Design, Tokyo Metropolitan University, Japan.
           </Sidenote>
           <Sidenote n={2}>
-            Every number on this page comes from the manuscript and the public repository files (CSV/JSON) archived on Zenodo. The Kaggle archive includes
-            JPEG-converted slices originating from Cheng et&nbsp;al., so the two cohorts are not treated as statistically independent.
+            The result figures and tables below are generated from the CSV files of benchmark v4.0.0, archived on Zenodo. IXI shares no source with the Figshare
+            collection and serves as the independent replication.
           </Sidenote>
         </>
       }
