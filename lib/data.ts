@@ -26,7 +26,7 @@ export const profile = {
     github: "https://github.com/owaiskhan2501000",
     linkedin: "https://linkedin.com/in/mohammad-owais-cs-13607ai",
     orcid: "https://orcid.org/0009-0005-2319-3284",
-    zenodo: "https://doi.org/10.5281/zenodo.23447803",
+    zenodo: "https://doi.org/10.5281/zenodo.25512778",
   },
 } as const;
 
@@ -173,7 +173,6 @@ export const research = {
     "Version 4 supersedes my earlier v3 release, which had a 1.5-pixel offset in the k-space degradation, treated a Kaggle collection that largely overlaps Figshare as a second cohort, and rested classifier claims on one seed. The v3 numbers should not be cited.",
   links: {
     code: "https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark",
-    zenodo: "https://doi.org/10.5281/zenodo.23447803",
     zenodoVersion: "https://doi.org/10.5281/zenodo.25512778",
     errata: "https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark/blob/main/ERRATA.md",
     datasetFigshare: "https://doi.org/10.6084/m9.figshare.1512427",
@@ -210,15 +209,16 @@ export const publications = [
 
 export const projects = [
   {
-    title: "Neural Image & Video Super-Resolution Engine",
+    title: "PixelLift: AI Image and Video Upscaler",
     badge: "BS Final Year Project",
     period: "May 2026 – Present",
     description:
-      "An image and video upscaling pipeline built on Real-ESRGAN. Spatial tiling and batching keep GPU memory in check during inference, and an FFmpeg-based stage decodes, reconstructs and re-encodes video at a constant output frame rate.",
-    points: ["Spatial tiling + batching for low-VRAM GPUs", "FFmpeg frame pipeline with constant FPS", "Supervised by Ms. Naveeda Bibi"],
-    tags: ["Python", "PyTorch", "Real-ESRGAN", "FFmpeg", "CUDA"],
+      "A Next.js web app for Real-ESRGAN image upscaling and video upscaling up to 4K. The browser connects to a FastAPI server on the user's own Google Colab GPU through a Cloudflare quick tunnel, so files never pass through PixelLift servers.",
+    points: ["Tiled FP16 inference with out-of-memory fallback", "Direct FFmpeg piping that keeps source audio", "Supervised by Ms. Naveeda Bibi"],
+    tags: ["Next.js", "TypeScript", "FastAPI", "PyTorch", "Real-ESRGAN", "FFmpeg"],
     icon: "video",
     featured: true,
+    href: "https://github.com/owaiskhan2501000/pixellift",
   },
   {
     title: "Brain MRI Preprocessing Pipeline",
@@ -227,18 +227,20 @@ export const projects = [
     description:
       "Preprocessing workflows for volumetric MRI in NIfTI format: canonical RAS re-orientation, N4 bias-field correction, foreground head-mask segmentation and 64×64×64 voxel patch extraction for 3D models.",
     points: ["Canonical RAS orientation", "N4 bias-field correction", "3D patch extraction"],
-    tags: ["Python", "PyTorch", "NiBabel", "SimpleITK"],
+    tags: ["Python", "NiBabel", "SimpleITK", "NumPy"],
     icon: "brain",
+    href: "https://github.com/owaiskhan2501000/3D-BrainMRI-Volumetric-Pipeline",
   },
   {
     title: "Multimodal Retrieval-Augmented Generation",
     badge: "LLM / RAG",
     period: "Apr 2026 – May 2026",
     description:
-      "An audio/video transcription and retrieval pipeline: Whisper transcribes media, FAISS indexes the content, and Llama 3.1 performs summarization and question answering over the indexed material.",
-    points: ["Whisper speech-to-text", "FAISS vector search", "Llama 3.1 Q&A + summaries"],
-    tags: ["Python", "LangChain", "FAISS", "Whisper", "Llama 3.1"],
+      "An audio/video transcription and retrieval pipeline: Whisper transcribes media, FAISS indexes the content, and GPT-OSS 20B (served by Groq) performs summarization and question answering over the indexed material.",
+    points: ["Whisper speech-to-text", "FAISS vector search", "GPT-OSS 20B Q&A + summaries"],
+    tags: ["Python", "LangChain", "FAISS", "Whisper", "GPT-OSS 20B"],
     icon: "layers",
+    href: "https://github.com/owaiskhan2501000/Enterprise-AI-Audio-Video-Analyzer",
   },
   {
     title: "Brain-MRI-SR-Benchmark (Open Source)",
@@ -246,7 +248,7 @@ export const projects = [
     period: "2026",
     description:
       "Code, run summaries, tables and figures behind my manuscript: five Colab notebooks (alignment fix, overlap audit and IXI replication, checkpoint grid, SNR crossover, lesion-level tasks), SHA-256 provenance for data, checkpoints and folds, and scripts that verify the shipped results.",
-    points: ["Registration test for SR benchmarks", "Patient-level statistics + provenance pins", "Concept DOI: 10.5281/zenodo.23447803"],
+    points: ["Registration test for SR benchmarks", "Patient-level statistics + provenance pins", "v4.0.0 DOI: 10.5281/zenodo.25512778"],
     tags: ["Reproducibility", "Jupyter", "Zenodo", "Statistics"],
     icon: "database",
     featured: true,
@@ -267,7 +269,7 @@ export const timeline = [
   },
   {
     period: "May 2026 – Present",
-    title: "BS Final Year Project — Neural Image & Video SR Engine",
+    title: "BS Final Year Project — PixelLift, AI Image & Video Upscaler",
     org: "Supervisor: Ms. Naveeda Bibi, AUST",
     description: "Real-ESRGAN-based upscaling for images and video with GPU-aware tiling and FFmpeg encoding.",
     kind: "project",
@@ -309,7 +311,7 @@ export const skills = [
   {
     group: "LLMs & Web",
     icon: "layers",
-    items: ["LangChain", "FAISS", "Whisper", "Llama 3.1", "React", "Next.js"],
+    items: ["LangChain", "FAISS", "Whisper", "GPT-OSS 20B", "React", "Next.js"],
   },
 ] as const;
 
@@ -337,13 +339,13 @@ export const references = [
     name: "Ms. Naveeda Bibi",
     role: "BS Final Year Project Supervisor",
     title: "Assistant Professor, Department of Computer Science, AUST",
-    email: "naveedabibi@aust.edu.pk",
+    email: "khan_jadun@yahoo.com",
   },
   {
-    name: "Dr. Gohar Zaman",
-    role: "Department Coordinator & Course Instructor (Data Mining)",
+    name: "Dr. Asim Shahzad",
+    role: "Assistant Professor, Department of Computer Science, AUST",
     title: "Assistant Professor, Department of Computer Science, AUST",
-    email: "goharzaman@aust.edu.pk",
+    email: "asimshahzad@aust.edu.pk",
   },
 ] as const;
 

@@ -1,121 +1,228 @@
-% Build from this folder:
-%   pdflatex Mohammad_Owais_CV.tex && cp Mohammad_Owais_CV.pdf ../public/
-\documentclass[11pt,a4paper]{article}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{cochineal}
-\usepackage{cabin}
-\usepackage[varqu]{zi4}
-\usepackage{fontawesome5}
-\usepackage[a4paper,margin=2cm]{geometry}
-\usepackage{graphicx,xcolor,tikz,enumitem,array,microtype,needspace}
-\usepackage[hidelinks,pdftitle={Mohammad Owais - Curriculum Vitae},pdfauthor={Mohammad Owais}]{hyperref}
-\input{glyphtounicode}
-\pdfgentounicode=1
-\pagestyle{empty}
-\setlength{\parindent}{0pt}
-\setlist[itemize]{leftmargin=2.2em,itemsep=2pt,topsep=4pt,parsep=0pt}
+%%%%%%%%%%%%%%%
+% This CV example/template is based on my own
+% CV which I (lamely attempted) to clean up, so that
+% it's less of an eyesore and easier for others to use.
+%
+% LianTze Lim (liantze@gmail.com)
+% 23 Oct, 2022
+% 24 Aug, 2024 -- Updated X (Twitter) icon
+\documentclass[a4paper,skipsamekey,10pt,english]{curve}
 
-\newcommand{\cvsection}[1]{%
-  \needspace{6\baselineskip}\vspace{13pt}%
-  {\sffamily\bfseries\large #1}\par\vspace{-6pt}%
-  \begin{tikzpicture}\shade[left color=black!55,right color=white] (0,0) rectangle (\linewidth,2.4pt);\end{tikzpicture}\par\vspace{2pt}}
-\newcommand{\cvmark}{{\tiny\faBookmark}}
-\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
-\newcommand{\entry}[2]{%
-  \begin{tabular}[t]{@{}R{3.6cm}@{\hspace{10pt}}c@{\hspace{4pt}}p{\dimexpr\linewidth-3.6cm-26pt\relax}@{}}
-    #1 & \cvmark & #2
-  \end{tabular}\par\vspace{5pt}}
-\newcommand{\contact}[2]{\makebox[1.4em][c]{#1}\ {\ttfamily\small #2}\\[-1pt]}
+% Uncomment to enable Chinese; needs XeLaTeX
+% \usepackage{ctex}
+
+% Default biblatex style used for the publication list is APA6. If you wish to use a different style or pass other options to biblatex you can change them here. 
+\PassOptionsToPackage{style=ieee,sorting=ydnt,uniquename=init,defernumbers=true}{biblatex}
+
+% Avoids a fontspec "option clash" when compiling with XeLaTeX or LuaLaTeX
+\PassOptionsToPackage{no-math}{fontspec}
+
+% Most commands and style definitions are in settings.sty.
+\usepackage{settings}
+\hypersetup{
+  pdftitle={Mohammad Owais -- Curriculum Vitae},
+  pdfauthor={Mohammad Owais},
+  pdfkeywords={computer vision, medical image analysis, super-resolution, PyTorch, Next.js, FastAPI, full-stack AI}
+}
+
+% If you need to further customise your biblatex setup e.g. with \DeclareFieldFormat etc please add them here AFTER loading settings.sty. For example, to remove the default "[Online] Available:" prefix before URLs when using the IEEE style:
+\DefineBibliographyStrings{english}{url={\textsc{url}}}
+
+%% Only needed if you want a Publication List
+%\addbibresource{own-bib.bib}
+
+%% Specify your last name(s) and first name(s) (as given in the .bib) to automatically bold your own name in the publications list. 
+\mynames{Owais/Mohammad}
+%% MAKE SURE THERE IS NO SPACE AFTER THE FINAL NAME IN YOUR \mynames LIST
+
+% Change the fonts if you want
+\ifxetexorluatex % If you're using XeLaTeX or LuaLaTeX
+  \usepackage{fontspec} 
+  %% You can use \setmainfont etc; I'm just using these font packages here because they provide OpenType fonts for use by XeLaTeX/LuaLaTeX anyway
+  \usepackage[p,osf]{cochineal}
+  \usepackage[medium,bold]{cabin}
+  \usepackage[varqu,varl,scale=0.9]{zi4}
+\else % If you're using pdfLaTeX or latex
+  \usepackage[T1]{fontenc}
+  \usepackage[p,osf]{cochineal}
+  \usepackage{cabin}
+  \usepackage[varqu,varl,scale=0.9]{zi4}
+\fi
+
+% Change the page margins if you want
+% \geometry{left=1cm,right=1cm,top=1.5cm,bottom=1.5cm}
+
+% Change the colours if you want
+% \definecolor{SwishLineColour}{HTML}{00FFFF}
+% \definecolor{MarkerColour}{HTML}{0000CC}
+
+% Change the item prefix marker if you want
+% \prefixmarker{$\diamond$}
+
+%% Photo is only shown if "fullonly" is included
+\includecomment{fullonly}
+% \excludecomment{fullonly}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\leftheader{%
+  {\huge\bfseries\sffamily Mohammad Owais}\par\vspace{3pt}
+  {\sffamily Undergraduate Researcher (AI \& Computer Vision) \textbar{} Full-Stack Developer}\par\vspace{7pt}
+
+  \begin{tabular}{@{}l@{}l@{}}
+    \makefield{\faEnvelope[regular]}{\href{mailto:owaiskhan2501000@gmail.com}{\texttt{owaiskhan2501000@gmail.com}}} &
+    \makefield{\faPhone}{\texttt{(+92) 314-6981530}} \\
+    \makefield{\faGithubSquare}{\href{https://github.com/owaiskhan2501000}{\texttt{github.com/owaiskhan2501000}}} &
+    \makefield{\faMapMarker}{\texttt{Mianwali, Pakistan}} \\
+    \multicolumn{2}{@{}l@{}}{\makefield{\faLinkedin}{\href{https://linkedin.com/in/mohammad-owais-cs-13607ai/}{\texttt{linkedin.com/in/mohammad-owais-cs-13607ai}}}} \\
+    \multicolumn{2}{@{}l@{}}{\makefield{\faGlobe}{\href{https://owais-portfolio-web.vercel.app/}{\texttt{owais-portfolio-web.vercel.app}}}} \\
+    \multicolumn{2}{@{}l@{}}{\makefield{\faOrcid}{\href{https://orcid.org/0009-0005-2319-3284}{\texttt{orcid.org/0009-0005-2319-3284}}}} \\
+  \end{tabular}
+}
+
+\rightheader{~}
+\begin{fullonly}
+% Make sure photo.png exists in your Overleaf project
+\photo[r]{photo.png}
+\photoscale{0.27}
+\end{fullonly}
+
+
+\title{Curriculum Vitae}
 
 \begin{document}
+\makeheaders[c]
 
-\begin{minipage}[t]{0.70\linewidth}
-  \vspace{0pt}
-  {\sffamily\bfseries\LARGE Mohammad Owais,}\ {\sffamily\bfseries\itshape\footnotesize Undergraduate Researcher}\\[7pt]
-  \contact{\faEnvelope[regular]}{\href{mailto:owaiskhan2501000@gmail.com}{owaiskhan2501000@gmail.com}}
-  \contact{\faPhone*}{(+92) 314-6981530}
-  \contact{\faOrcid}{\href{https://orcid.org/0009-0005-2319-3284}{orcid.org/0009-0005-2319-3284}}
-  \contact{\faLinkedin}{\href{https://linkedin.com/in/mohammad-owais-cs-13607ai/}{linkedin.com/in/mohammad-owais-cs-13607ai}}
-  \contact{\faGithubSquare}{\href{https://github.com/owaiskhan2501000}{github.com/owaiskhan2501000}}
-  \contact{\faGlobe}{\href{https://owais-portfolio-web.vercel.app/}{owais-portfolio-web.vercel.app}}
-  \contact{\faMapMarker*}{Mianwali, Pakistan}
+% Professional Summary
+\makerubrichead{Summary}
+
+Final-semester BS Computer Science student working on medical image super-resolution and AI web engineering. First and corresponding author of a brain MRI super-resolution study submitted to \textit{Discover Computer Vision} (Springer Nature); developer of PixelLift, a Next.js and Real-ESRGAN upscaling application deployed on Vercel.
+\par
+
+% Education
+% Education section for the CV
+\makerubrichead{Education}
+
+% TODO (recommended): append your CGPA to the line below, e.g.  \textbar{} CGPA: X.XX/4.00
+\cventry{BS Computer Science}{Expected March 2027}
+Abbottabad University of Science and Technology (AUST), Abbottabad, Pakistan (8th semester, in progress)\par
+\textbf{Final Year Project:} PixelLift, neural image and video super-resolution (Supervisor: Ms.\ Naveeda Bibi)\par
+\textbf{Relevant coursework:} Artificial Intelligence, Digital Image Processing, Linear Algebra, Probability \& Statistics, Data Structures \& Algorithms, Design and Analysis of Algorithms, Fundamentals of Data Mining\par
+
+% Research Experience & Manuscript
+%% Research Experience Section
+\makerubrichead{Research Experience}
+
+\cventry{Brain MRI Super-Resolution Under Degradation Mismatch}{Jun 2026 -- Dec 2026}
+\textit{First \& Corresponding Author; co-authored with Muhammad Owais, Faculty of Systems Design, Tokyo Metropolitan University, Japan}
+\begin{cvitemize}
+  \item Conceived the study, ran the experiments, and curated the data and code.
+  \item Benchmarked 12 frozen 4$\times$ super-resolution checkpoints (including EDSR, SwinIR, Waifu2x, ESRGAN, Real-ESRGAN, BSRGAN) against bicubic interpolation on 750 contrast-enhanced T1 slices from 212 patients (Figshare); replicated seven methods on 300 slices from 150 IXI subjects.
+  \item Showed a ranking reversal: EDSR and SwinIR-M beat bicubic interpolation by 2.99 and 3.16\,dB head-mask PSNR on clean bicubic inputs, but trailed it by 2.35 and 2.87\,dB under grid-aligned k-space truncation with Rician noise (in-mask SNR 13.7); the loss replicated on IXI at a smaller size (0.60 and 0.90\,dB).
+  \item Found that a two-parameter error model fitted on 60 patients predicted pairwise crossovers between methods with 87--92\% accuracy on 152 held-out patients (65--68\% on IXI without recalibration).
+  \item Showed that retraining the task networks on interpolated low-resolution images raised segmentation Dice from 0.593 to 0.651 (high-resolution reference: 0.695) and classification accuracy from 73.6\% to 87.3\% (reference: 89.0\%) in the k-space setting.
+  \item Released a corrected benchmark (v4.0.0) that fixes a 1.5-pixel k-space grid offset and drops the Figshare-overlapping Kaggle tumor classes from all claims.
+\end{cvitemize}
+
+%% Manuscripts Section
+\makerubrichead{Manuscript}
+
+\textbf{Owais, Mohammad}, and Owais, Muhammad. ``Degradation-Induced Ranking Reversal in Off-the-Shelf Brain MRI Super-Resolution: Sampling-Grid Alignment, Held-Out SNR Crossover Prediction, and Lesion-Level Task Impact.'' Submitted to \textit{Discover Computer Vision} (Springer Nature), 2026.\par
+
+% Code and Data
+%% Code and Data Section
+\makerubrichead{Code and Data}
+
+\begin{cvitemize}
+  \item \textbf{Brain-MRI-SR-Benchmark} (MIT License): five Google Colab (Tesla T4) notebooks, run summaries, result tables, figures, SHA-256 provenance pins, and two verification scripts; Python, PyTorch, OpenCV, scikit-image, SciPy, LPIPS, Segmentation Models PyTorch. \href{https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark}{\texttt{github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark}}
+  \item \textbf{Zenodo archive, v4.0.0:} \href{https://doi.org/10.5281/zenodo.25512778}{\texttt{doi:10.5281/zenodo.25512778}}
+\end{cvitemize}
+
+% Research Interests
+\makerubrichead{Research Interests}
+
+Reliable medical image restoration and analysis: MRI super-resolution under degradation mismatch (k-space truncation, Rician noise), perception--distortion trade-offs, hallucination and structural fidelity, task-based evaluation (segmentation and classification), and reproducible patient-level benchmarking. Future directions: memory-efficient 3D state space models (Mamba/SSMs) and anatomy-aware reconstruction with pre-trained medical encoders.\par
+
+% Technical Skills
+\makerubrichead{Technical Skills}
+
+\textbf{Programming:} Python, TypeScript, JavaScript, C++, SQL\par\vspace{1.5pt}
+\textbf{Deep Learning:} PyTorch, Torchvision, timm, OpenCV, Segmentation Models PyTorch; EDSR, SwinIR, ESRGAN, Real-ESRGAN, BSRGAN, Waifu2x, U-Net, ResNet\par\vspace{1.5pt}
+\textbf{Evaluation:} PSNR, SSIM, LPIPS, Dice, HD95, patient-grouped cross-validation, bootstrap confidence intervals, Wilcoxon and McNemar tests with Holm correction\par\vspace{1.5pt}
+\textbf{Medical Imaging:} NiBabel, SimpleITK, NIfTI, RAS reorientation, N4 bias-field correction, head-mask segmentation, k-space and Rician-noise simulation, 3D patch extraction\par\vspace{1.5pt}
+\textbf{Scientific Python:} NumPy, SciPy, pandas, scikit-learn, scikit-image, Matplotlib\par\vspace{1.5pt}
+\textbf{Full-Stack:} Next.js, React, Tailwind CSS, FastAPI, REST APIs, Vercel, Cloudflare Tunnel, FFmpeg\par\vspace{1.5pt}
+\textbf{LLM Applications:} LangChain, FAISS, Whisper, GPT-OSS 20B, Gradio\par\vspace{1.5pt}
+\textbf{Tools:} Git, GitHub, Google Colab (T4 GPU, CUDA), pytest, Zenodo, \LaTeX\par
+
+% Technical Projects
+\makerubrichead{Technical Projects}
+
+% Project 1: BS Final Year Project
+\cventry{PixelLift: AI Image and Video Upscaler (BS Final Year Project)}{May 2026 -- Present}
+\textit{Next.js 14, React 18, TypeScript, Tailwind CSS, FastAPI, PyTorch, Real-ESRGAN, FFmpeg}\par
+Live: \href{https://pixellift-rust.vercel.app}{\texttt{pixellift-rust.vercel.app}} \textbar{} Code: \href{https://github.com/owaiskhan2501000/pixellift}{\texttt{github.com/owaiskhan2501000/pixellift}}\par
+\begin{cvitemize}
+  \item Built a Next.js web app, deployed on Vercel, for Real-ESRGAN image upscaling and video upscaling up to 4K; files go to the user's own GPU runtime, never to PixelLift servers.
+  \item Architected a bring-your-own-GPU pipeline: the browser connects to a FastAPI server on the user's Google Colab T4 through a Cloudflare quick tunnel, secured by session tokens and origin-restricted CORS.
+  \item Implemented tiled FP16 inference with automatic out-of-memory fallback, three selectable models, and direct FFmpeg piping that keeps source audio.
+  \item Shipped live progress, job cancellation, resume after page refresh, and a keyboard-accessible before/after comparison slider.
+  \item Tested the backend with 70 pytest checks that execute the notebook's server code on CPU.
+\end{cvitemize}
+\cventrygap
+
+% Project 2: Brain MRI Preprocessing Pipeline
+\cventry{3D Brain MRI Preprocessing Pipeline}{Aug 2026 -- Sep 2026}
+\textit{Python, NiBabel, SimpleITK, NumPy} \textbar{} \href{https://github.com/owaiskhan2501000/3D-BrainMRI-Volumetric-Pipeline}{\texttt{Code on GitHub}}\par
+\begin{cvitemize}
+  \item Built modular NIfTI preprocessing: canonical RAS reorientation, N4 bias-field correction, foreground z-score normalization, and overlapping $64 \times 64 \times 64$ patch extraction and reconstruction.
+\end{cvitemize}
+\cventrygap
+
+% Project 3: Audio/Video RAG Pipeline
+\cventry{Audio and Video Retrieval-Augmented Generation Analyzer}{Apr 2026 -- May 2026}
+\textit{Python, LangChain, FAISS, Whisper large-v3, GPT-OSS 20B (Groq API), Gradio} \textbar{} \href{https://github.com/owaiskhan2501000/Enterprise-AI-Audio-Video-Analyzer}{\texttt{Code on GitHub}}\par
+\begin{cvitemize}
+  \item Built a transcription and retrieval pipeline for long recordings with map-reduce summarization and question answering over FAISS-indexed transcripts.
+\end{cvitemize}
+
+% Certifications & Courses
+% Certification & Courses section for the CV
+\makerubrichead{Certifications \& Courses}
+
+\begin{cvitemize}
+  \item \textbf{Deep Learning Specialization}, DeepLearning.AI (Coursera) \hfill \textit{2026}
+  \item \textbf{Generative Adversarial Networks (GANs) Specialization}, DeepLearning.AI (Coursera) \hfill \textit{2026}
+  \item \textbf{Introduction to Computer Vision and Image Processing}, IBM (Coursera) \hfill \textit{2025}
+  \item \textbf{Python for Data Science, AI \& Development}, IBM (Coursera) \hfill \textit{2024}
+\end{cvitemize}
+
+% Languages
+\makerubrichead{Languages and English Proficiency}
+
+\textbf{English:} Professional proficiency (medium of instruction: English); university-issued English Proficiency Certificate from AUST\par\vspace{1.5pt}
+\textbf{Urdu:} Native\par\vspace{1.5pt}
+\textbf{Japanese:} Beginner (studying Hiragana, Katakana, and basic JLPT N5 expressions)\par
+
+% Academic References
+\makerubrichead{Academic References}
+
+\noindent
+\begin{minipage}[t]{0.49\linewidth}\raggedright
+\textbf{Ms.\ Naveeda Bibi}\par
+\textit{BS Final Year Project Supervisor}\par
+Assistant Professor, Department of Computer Science\par
+Abbottabad University of Science and Technology (AUST)\par
+\href{mailto:khan_jadun@yahoo.com}{\texttt{khan\_jadun@yahoo.com}}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.26\linewidth}
-  \vspace{0pt}\raggedleft\includegraphics[width=\linewidth]{photo.jpg}
-\end{minipage}
-
-\cvsection{Education}
-\entry{Expected March 2027}{\textbf{Abbottabad University of Science and Technology (AUST)}\newline
-Abbottabad, Pakistan\newline
-Major: BS Computer Science (8th Semester, In Progress)\newline
-BS Final Year Project: \textit{Neural Image and Video Super-Resolution Engine} (Supervisor: Ms. Naveeda Bibi)\newline
-Relevant Coursework: Artificial Intelligence, Digital Image Processing, Linear Algebra, Probability \& Statistics, Data Structures \& Algorithms, Design and Analysis of Algorithms, Fundamentals of Data Mining}
-
-\cvsection{Research Experience}
-\textbf{Degradation-Induced Ranking Reversal in Off-the-Shelf Brain MRI Super-Resolution} \hfill \textit{Jun 2026 -- Present}\\
-\textit{First \& Corresponding Author --- In collaboration with Faculty of Systems Design, Tokyo Metropolitan University, Japan}
-\begin{itemize}
-  \item Evaluated 12 frozen $4\times$ SR checkpoints and bicubic interpolation on 750 contrast-enhanced T1 slices from 212 patients (Figshare), with seven methods replicated on 150 IXI subjects; patient-level bootstrap intervals.
-  \item After correcting a 1.5-pixel sampling-grid offset in $k$-space simulation, the reversal persists: EDSR and SwinIR-M gain 2.99 and 3.16~dB over interpolation on clean inputs but lose 2.35 and 2.87~dB under $k$-space truncation with Rician noise (0.60 and 0.90~dB on IXI).
-  \item Tested a two-parameter noise-gain model frozen on 60 patients: 87--92\% accuracy for crossover events on 152 held-out patients, 65--68\% on IXI without recalibration.
-  \item Trained 210 U-Net and ResNet-18 task models: in the $k$-space arm, retraining on interpolated images raised Dice from 0.593 to 0.651 (high-resolution reference 0.695) and accuracy from 73.6\% to 87.3\% (reference 89.0\%).
-\end{itemize}
-
-\cvsection{Manuscript}
-\begin{itemize}
-  \item \textbf{Owais, Mohammad}, \& Owais, Muhammad. (2026). ``Degradation-Induced Ranking Reversal in Off-the-Shelf Brain MRI Super-Resolution: Sampling-Grid Alignment, Held-Out SNR Crossover Prediction, and Lesion-Level Task Impact.'' \textit{Submitted to Discover Computer Vision} (Springer Nature).
-\end{itemize}
-
-\cvsection{Code and Data}
-\begin{itemize}
-  \item \textbf{GitHub (\texttt{Brain-MRI-SR-Benchmark}, MIT License), v4.0.0:} five analysis notebooks, run summaries, result tables, figures, SHA-256 provenance and verification scripts\\
-  (\href{https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark}{\texttt{github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark}}).
-  \item \textbf{Zenodo archive of v4.0.0:} \href{https://doi.org/10.5281/zenodo.25512778}{\texttt{doi:10.5281/zenodo.25512778}};\\ all versions: \href{https://doi.org/10.5281/zenodo.23447803}{\texttt{doi:10.5281/zenodo.23447803}}.
-\end{itemize}
-
-\cvsection{Research Interests}
-Medical image analysis and brain MRI super-resolution: degradation mismatch, patient-level and leakage-aware evaluation, lesion-level fidelity, downstream diagnostic utility, memory-efficient 3D state space architectures (Mamba/SSMs), and anatomy-aware reconstruction using pre-trained medical encoders.
-
-\cvsection{Technical Skills}
-\entry{Programming}{Python, C++, SQL.}
-\entry{Deep Learning \& Computer Vision}{PyTorch, OpenCV, Torchvision, timm; experience with EDSR, Waifu2x, Real-ESRGAN, ESRGAN, BSRGAN, SwinIR, U-Net and ResNet-18.}
-\entry{Medical Image Processing}{NiBabel, SimpleITK, scikit-image; NIfTI volume handling, canonical RAS orientation standardization, N4 bias-field correction, foreground head-mask segmentation, and 3D patch extraction.}
-\entry{Evaluation \& Statistics}{Patient-level bootstrap, Wilcoxon signed-rank with Holm correction, McNemar tests, patient-grouped cross-validation; PSNR, SSIM, LPIPS, Dice, HD95.}
-\entry{Tools \& Reproducibility}{Git, GitHub, Zenodo, LaTeX, Google Colab (CUDA/T4), FFmpeg, VS Code.}
-\entry{Additional Development}{LangChain, FAISS, Whisper, Llama 3.1, JavaScript, TypeScript, React, Next.js.}
-
-\cvsection{Technical Projects}
-\entry{Aug 2026 -- Sep 2026}{\textbf{Brain MRI Preprocessing Pipeline}\newline \textit{Python, PyTorch, NiBabel, SimpleITK}\newline
-Developed preprocessing workflows for volumetric MRI data in NIfTI format, including canonical RAS reorientation, N4 bias-field correction, and $64\times64\times64$ voxel patch extraction.}
-\entry{May 2026 -- Present}{\textbf{Neural Image and Video Super-Resolution Engine (BS Final Year Project)}\newline \textit{Python, PyTorch, Real-ESRGAN, FFmpeg, CUDA}\newline
-Developed an image and video upscaling pipeline using Real-ESRGAN for neural image reconstruction (\textit{Supervisor: Ms. Naveeda Bibi}).\newline
-Implemented spatial tiling and batching to manage GPU memory during inference.\newline
-Integrated FFmpeg-based video processing and encoding to maintain a constant output frame rate.}
-\entry{Apr 2026 -- May 2026}{\textbf{Multimodal Retrieval-Augmented Generation Pipeline}\newline \textit{Python, LangChain, FAISS, Whisper, Llama 3.1}\newline
-Built an audio/video transcription and retrieval pipeline using Whisper and FAISS, with Llama 3.1 for summarization and question answering over indexed content.}
-
-\cvsection{Selected Certifications \& Courses}
-\entry{2026}{\textbf{Deep Learning Specialization}\newline \textit{DeepLearning.AI, Coursera}}
-\entry{2026}{\textbf{Generative Adversarial Networks (GANs) Specialization}\newline \textit{DeepLearning.AI, Coursera}}
-\entry{2025}{\textbf{Introduction to Computer Vision and Image Processing}\newline \textit{IBM, Coursera}}
-\entry{2024}{\textbf{Python for Data Science, AI \& Development}\newline \textit{IBM, Coursera}}
-
-\cvsection{Languages and English Proficiency}
-\entry{English}{\textbf{Professional proficiency (Medium of Instruction: English).}\newline \textit{University-issued English Proficiency Certificate from Abbottabad University of Science and Technology, Pakistan.}}
-\entry{Urdu}{Native.}
-\entry{Japanese}{Beginner (\textit{studying Hiragana, Katakana, and basic JLPT N5 expressions}).}
-
-\cvsection{Academic References}
-\begin{itemize}[label=\cvmark]
-  \item \textbf{Ms. Naveeda Bibi} --- \textit{BS Final Year Project Supervisor}\\
-  Assistant Professor, Department of Computer Science\\
-  Abbottabad University of Science and Technology\\
-  \textbf{Email:} \href{mailto:naveedabibi@aust.edu.pk}{\texttt{naveedabibi@aust.edu.pk}}
-  \item \textbf{Dr. Gohar Zaman} --- \textit{Department Coordinator \& Course Instructor (Data Mining)}\\
-  Assistant Professor, Department of Computer Science\\
-  Abbottabad University of Science and Technology\\
-  \textbf{Email:} \href{mailto:goharzaman@aust.edu.pk}{\texttt{goharzaman@aust.edu.pk}}
-\end{itemize}
+\begin{minipage}[t]{0.49\linewidth}\raggedright
+\textbf{Dr.\ Asim Shahzad}\par
+Assistant Professor\par
+Department of Computer Science\par
+Abbottabad University of Science and Technology (AUST)\par
+\href{mailto:asimshahzad@aust.edu.pk}{\texttt{asimshahzad@aust.edu.pk}}
+\end{minipage}\par
 
 \end{document}

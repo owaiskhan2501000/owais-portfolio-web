@@ -8,7 +8,7 @@ Making medical images sharper without making things up.
 
 [![Live Site](https://img.shields.io/badge/Live-owais--portfolio--web.vercel.app-0d9488?style=for-the-badge&logo=vercel&logoColor=white)](https://owais-portfolio-web.vercel.app)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0005--2319--3284-A6CE39?style=for-the-badge&logo=orcid&logoColor=white)](https://orcid.org/0009-0005-2319-3284)
-[![Zenodo](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23447803-1682D4?style=for-the-badge)](https://doi.org/10.5281/zenodo.23447803)
+[![Zenodo](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25512778-1682D4?style=for-the-badge)](https://doi.org/10.5281/zenodo.25512778)
 
 ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
@@ -63,7 +63,7 @@ Three hypotheses, reported with their limits:
 
 <sub>The numbers in the figures and tables are generated from the benchmark repository (v4.0.0) by `scripts/generate-results.py` and re-checked by `scripts/verify-results.py`. v4.0.0 supersedes the v3 results: see [ERRATA.md](https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark/blob/main/ERRATA.md).</sub>
 
-🔗 [Code (GitHub)](https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark) · [Zenodo v4.0.0](https://doi.org/10.5281/zenodo.25512778) · [All versions](https://doi.org/10.5281/zenodo.23447803) · [Dataset (Figshare)](https://doi.org/10.6084/m9.figshare.1512427) · [Dataset (IXI)](https://brain-development.org/ixi-dataset/)
+🔗 [Code (GitHub)](https://github.com/owaiskhan2501000/Brain-MRI-SR-Benchmark) · [Zenodo v4.0.0](https://doi.org/10.5281/zenodo.25512778) · [Dataset (Figshare)](https://doi.org/10.6084/m9.figshare.1512427) · [Dataset (IXI)](https://brain-development.org/ixi-dataset/)
 
 <div align="center">
 <img src="docs/preview-research-dark.jpg" alt="Research section in night mode: the noise-sweep figure with observed and predicted error curves" width="900" />
@@ -189,11 +189,12 @@ Most changes only need **`lib/data.ts`**. Some figure captions and section text 
 
 ### Updating the CV
 
-The CV is typeset from `cv/Mohammad_Owais_CV.tex` (needs TeX Live with `cochineal`, `cabin`, `inconsolata` and `fontawesome5`):
+The CV is typeset from `cv/Mohammad_Owais_CV.tex` using the `curve` class, with its style in `cv/settings.sty` and the portrait in `cv/photo.png`. It needs TeX Live with `curve`, `cochineal`, `cabin`, `inconsolata` (`zi4`), `fontawesome5`, `simpleicons` and `biblatex`:
 
 ```bash
 cd cv
 pdflatex Mohammad_Owais_CV.tex
+pdflatex Mohammad_Owais_CV.tex   # second pass settles the layout
 cp Mohammad_Owais_CV.pdf ../public/
 ```
 
